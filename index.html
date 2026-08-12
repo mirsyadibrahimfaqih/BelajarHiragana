@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HiraganaFlow — Belajar Hiragana Seru & Interaktif</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3Eあ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* ================= VARIABEL TEMA ================= */
+:root{
+  --bg:#F5F6FA; --card:#FFFFFF; --text:#191C2B; --muted:#6B7194; --faint:#8B90AF;
+  --ring:rgba(25,28,43,.08); --ring-strong:rgba(25,28,43,.16);
+  --soft:rgba(25,28,43,.05); --soft-hover:rgba(25,28,43,.1);
+  --header-bg:rgba(255,255,255,.78); --nav-bg:rgba(255,255,255,.92);
+  --back-bg:#191C2B; --back-fg:#FFFFFF;
+  --sakura:#FF7AA2; --sakura-deep:#F2568A; --mikan:#FF9E5E; --sun:#FFC94D;
+  --matcha:#5BC97C; --sky:#56B4F4; --grape:#A78BFA; --rose:#F43F5E;
+  --mikan-text:#E97F3D; --matcha-text:#3FAE63; --sun-text:#D99A1B;
+  --shadow-soft:0 10px 35px -12px rgba(25,28,43,.18);
+  --shadow-lift:0 18px 45px -18px rgba(25,28,43,.30);
+  --font-body:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-disp:'Unbounded','Plus Jakarta Sans',system-ui,sans-serif;
+  --font-kana:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic UI','Meiryo',sans-serif;
+}
+html.dark{
+  --bg:#12141F; --card:#212538; --text:#EEF0F8; --muted:#B8BBD1; --faint:#8B90AF;
+  --ring:rgba(255,255,255,.09); --ring-strong:rgba(255,255,255,.2);
+  --soft:rgba(255,255,255,.08); --soft-hover:rgba(255,255,255,.15);
+  --header-bg:rgba(18,20,31,.78); --nav-bg:rgba(33,37,56,.94);
+  --back-bg:#E9EAF3; --back-fg:#191C2B;
+  --mikan-text:#FF9E5E; --matcha-text:#7BD88F; --sun-text:#FFC94D;
+  --shadow-soft:0 10px 35px -12px rgba(0,0,0,.5);
+  --shadow-lift:0 18px 45px -18px rgba(0,0,0,.6);
+}
+
+/* ================= DASAR ================= */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-body);-webkit-tap-highlight-color:transparent;transition:background .3s,color .3s}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+label{cursor:pointer}
+.hidden{display:none !important}
+::selection{background:var(--sakura);color:#fff}
+:focus-visible{outline:3px solid var(--sakura);outline-offset:2px;border-radius:8px}
+.dim{opacity:.5}
+.wide{width:100%}
+.pointer-events-none{pointer-events:none}
+
+/* ================= LATAR ================= */
+.bg-layer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg-waves{position:absolute;inset:0;background-size:140px 80px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='80'%3E%3Cpath d='M0 20 Q 17.5 -8 35 20 T 70 20 T 105 20 T 140 20' fill='none' stroke='%236B7194' stroke-opacity='.12' stroke-width='1.5'/%3E%3Cpath d='M0 60 Q 17.5 32 35 60 T 70 60 T 105 60 T 140 60' fill='none' stroke='%236B7194' stroke-opacity='.12' stroke-width='1.5'/%3E%3C/svg%3E")}
+html.dark .bg-waves{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='80'%3E%3Cpath d='M0 20 Q 17.5 -8 35 20 T 70 20 T 105 20 T 140 20' fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1.5'/%3E%3Cpath d='M0 60 Q 17.5 32 35 60 T 70 60 T 105 60 T 140 60' fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1.5'/%3E%3C/svg%3E")}
+.bg-tints{position:absolute;inset:0;background:
+  radial-gradient(52rem 30rem at 112% -8%, rgba(255,122,162,.17), transparent 62%),
+  radial-gradient(46rem 28rem at -14% 22%, rgba(86,180,244,.14), transparent 60%),
+  radial-gradient(60rem 36rem at 50% 118%, rgba(91,201,124,.14), transparent 62%)}
+html.dark .bg-tints{opacity:.55}
+.float-kana{position:absolute;top:0;font-family:var(--font-kana);font-weight:700;animation:drift linear infinite;will-change:transform}
+@keyframes drift{0%{transform:translateY(108vh) rotate(-8deg)}50%{transform:translateY(48vh) translateX(3vw) rotate(6deg)}100%{transform:translateY(-14vh) translateX(-2vw) rotate(-6deg)}}
+
+/* ================= KOMPONEN ================= */
+.card{background:var(--card);border:1px solid var(--ring);border-radius:24px;padding:20px;box-shadow:var(--shadow-soft)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700}
+.chip-soft{background:var(--soft)}
+.chip-matcha{background:rgba(91,201,124,.16);color:var(--matcha-text)}
+.chip-sun{background:rgba(255,201,77,.25)}
+.chip-sky{background:rgba(86,180,244,.2)}
+.chip-mikan{background:rgba(255,158,94,.2);color:var(--mikan-text)}
+.chip-grape{background:rgba(167,139,250,.18);color:var(--grape)}
+
+.btn-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--card);border:1px solid var(--ring);font-size:18px;box-shadow:var(--shadow-soft);transition:transform .15s,box-shadow .15s;flex-shrink:0}
+.btn-icon:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
+.btn-icon:active{transform:scale(.9)}
+.btn-sm{width:36px;height:36px;font-size:14px}
+.btn-lg{width:56px;height:56px;font-size:24px}
+.btn-xl{width:80px;height:80px;font-size:34px}
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;background:var(--sakura);color:#fff;padding:14px 28px;font-weight:800;box-shadow:var(--shadow-lift);transition:transform .15s,background .2s}
+.btn-primary:hover{background:var(--sakura-deep);transform:translateY(-2px)}
+.btn-primary:active{transform:scale(.95)}
+.btn-soft{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;background:var(--soft);padding:10px 20px;font-size:14px;font-weight:700;transition:background .2s,transform .15s}
+.btn-soft:hover{background:var(--soft-hover)}
+.btn-soft:active{transform:scale(.95)}
+.track{height:6px;border-radius:999px;background:var(--soft);overflow:hidden}
+.track-fill{height:100%;border-radius:999px;background:var(--sakura);transition:width .3s}
+
+/* ================= HEADER & NAV ================= */
+.header{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--ring);background:var(--header-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.header-in{max-width:1024px;margin:0 auto;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px}
+.logo{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
+.logo-tile{width:40px;height:40px;display:grid;place-items:center;border-radius:14px;background:var(--sakura);color:#fff;font-family:var(--font-kana);font-size:20px;font-weight:900;transform:rotate(-6deg);box-shadow:var(--shadow-lift)}
+.logo-text{font-family:var(--font-disp);font-size:18px;font-weight:700;letter-spacing:-.02em}
+.logo-text em{font-style:normal;color:var(--sakura)}
+.tabs{display:none;align-items:center;gap:4px}
+.tab{border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;color:var(--muted);transition:color .2s,background .2s}
+.tab:hover{color:var(--text)}
+.tab.is-active{background:var(--text);color:var(--bg);box-shadow:var(--shadow-soft)}
+.head-actions{display:flex;gap:8px}
+.main{position:relative;z-index:1;max-width:1024px;margin:0 auto;padding:24px 16px 128px}
+.panel-narrow{max-width:480px;margin:0 auto}
+.panel-wide{max-width:672px;margin:0 auto}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40}
+.bottomnav-in{margin:0 12px 12px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px;border-radius:24px;background:var(--nav-bg);border:1px solid var(--ring);box-shadow:var(--shadow-lift);backdrop-filter:blur(12px)}
+.mnav{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:16px;font-size:10px;font-weight:800;color:var(--faint);transition:color .2s}
+.mnav .em{font-size:20px;transition:transform .3s}
+.mnav.is-active{color:var(--sakura)}
+.mnav.is-active .em{transform:translateY(-3px) scale(1.25)}
+
+/* ================= HEAD VIEW ================= */
+.view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+.eyebrow-sakura{color:var(--sakura)} .eyebrow-sky{color:var(--sky)} .eyebrow-matcha{color:var(--matcha-text)} .eyebrow-grape{color:var(--grape)} .eyebrow-mikan{color:var(--mikan-text)}
+.view-title{font-family:var(--font-disp);font-size:26px;font-weight:700;line-height:1.15}
+.hint{margin-top:16px;text-align:center;font-size:12px;font-weight:500;color:var(--faint)}
+.hint-desk{display:none}
+
+/* ================= FEED ================= */
+.stage{position:relative;overflow:hidden;border-radius:36px;background:var(--card);padding:24px;border:1px solid var(--ring);box-shadow:var(--shadow-lift)}
+.stage-blob{position:absolute;border-radius:50%;filter:blur(48px);pointer-events:none}
+.b1{width:208px;height:208px;top:-64px;right:-64px;background:var(--gc);opacity:.25}
+.b2{width:176px;height:176px;bottom:-80px;left:-56px;background:var(--gc);opacity:.12}
+.stage-top,.face-top{position:relative;display:flex;justify-content:space-between;align-items:center}
+.pos-label{font-family:var(--font-disp);font-size:12px;font-weight:700;color:var(--faint)}
+.stage-mid{position:relative;display:flex;flex-direction:column;align-items:center;padding:20px 0}
+.kana-big{font-family:var(--font-kana);font-size:clamp(7.5rem,30vw,12rem);font-weight:900;line-height:1}
+.romaji-pill{margin-top:12px;display:inline-flex;padding:6px 24px;border-radius:16px;border:2px solid var(--gc);font-family:var(--font-disp);font-size:24px;font-weight:700;text-transform:lowercase}
+.stage-ex{position:relative;display:flex;align-items:center;justify-content:center;gap:8px}
+.ex-line{font-size:14px;font-weight:500}
+.ex-kana{font-family:var(--font-kana);font-size:18px;font-weight:700}
+.ex-romaji{color:var(--faint)}
+.controls{position:relative;margin-top:16px;display:flex;justify-content:center;align-items:center;gap:12px}
+.learn-row{margin-top:12px;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* ================= KUIS ================= */
+.stack-card{display:grid;gap:16px}
+.stack{display:grid;gap:10px}
+.qmode{display:flex;width:100%;align-items:flex-start;gap:12px;text-align:left;border:2px solid var(--ring);background:var(--card);border-radius:18px;padding:16px;transition:border-color .2s}
+.qmode:hover{border-color:var(--sakura)}
+.qmode.is-on{border-color:var(--sakura);background:rgba(255,122,162,.08);box-shadow:var(--shadow-soft)}
+.qmode b{display:block}
+.qmode small{font-size:12px;font-weight:500;color:var(--muted)}
+.qmode-ico{font-size:24px}
+.opt-row{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:16px;padding:14px;font-size:14px;font-weight:600}
+.switch{width:20px;height:20px;accent-color:var(--sakura)}
+.kana-inline{font-family:var(--font-kana)}
+.setup-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mini-note{font-size:12px;font-weight:600;color:var(--muted)}
+.play-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.play-chips{display:flex;gap:8px}
+.score-wrap{position:relative}
+.prompt-card{margin-top:16px;min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+.prompt-col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.prompt-note{font-size:13px;font-weight:600;color:var(--muted)}
+.romaji-big{font-family:var(--font-disp);font-size:56px;font-weight:900;letter-spacing:-1px}
+.vocab-big{font-size:26px;font-weight:800}
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.choice{border-radius:18px;background:var(--card);border:1px solid var(--ring);padding:20px;text-align:center;font-family:var(--font-kana);font-size:44px;font-weight:900;box-shadow:var(--shadow-soft);transition:transform .15s,box-shadow .15s}
+.choice:hover{transform:translateY(-4px);box-shadow:var(--shadow-lift)}
+.choice:active{transform:scale(.95)}
+.choice-sm{font-size:26px;padding:14px}
+.choice.correct{background:var(--matcha);border-color:var(--matcha);color:#fff}
+.choice.wrong{background:var(--rose);border-color:var(--rose);color:#fff}
+.end-card{padding:32px 20px;text-align:center}
+.end-label{margin-top:12px;font-size:11px;font-weight:800;letter-spacing:.25em;text-transform:uppercase;color:var(--faint)}
+.end-score{font-family:var(--font-disp);font-size:60px;font-weight:900;color:var(--sakura)}
+.end-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:20px auto 0}
+.stat-mini{background:var(--soft);border-radius:16px;padding:12px}
+.stat-mini b{font-family:var(--font-disp);font-size:18px}
+.stat-mini p{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--faint)}
+.end-actions{display:flex;justify-content:center;gap:8px;margin-top:24px;flex-wrap:wrap}
+
+/* ================= FLASHCARD ================= */
+.persp{max-width:340px;margin:0 auto;perspective:1400px}
+.card3d{position:relative;width:100%;aspect-ratio:3/4;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.25,.9,.3,1.05)}
+.card3d.flipped{transform:rotateY(180deg)}
+.card3d.no-anim{transition:none}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.front{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border-radius:32px;background:var(--card);border:1px solid var(--ring);padding:24px;box-shadow:var(--shadow-lift)}
+.flash-tint{position:absolute;inset:0;border-radius:32px;pointer-events:none}
+.flash-ghost{position:absolute;right:8px;bottom:-16px;font-family:var(--font-disp);font-size:96px;font-weight:900;opacity:.06;pointer-events:none;user-select:none}
+.flash-kana{position:relative;text-align:center;font-family:var(--font-kana);font-size:104px;font-weight:900;line-height:1}
+.face-bottom{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px}
+.flip-hint{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.face.back{display:flex;flex-direction:column;justify-content:space-between;border-radius:32px;background:var(--back-bg);color:var(--back-fg);padding:24px;box-shadow:var(--shadow-lift);transform:rotateY(180deg)}
+.back-bar{height:8px;width:56px;border-radius:999px;background:var(--gc)}
+.back-label{margin-top:20px;font-size:10px;font-weight:800;letter-spacing:.25em;text-transform:uppercase;opacity:.6}
+.back-romaji{font-family:var(--font-disp);font-size:56px;font-weight:900;text-transform:lowercase}
+.back-ex{border-radius:16px;background:rgba(255,255,255,.1);padding:16px}
+html.dark .back-ex{background:rgba(18,20,31,.06)}
+.back-ex-label{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.back-ex-romaji{opacity:.6}
+.back-ex-mean{font-size:13px;font-weight:600;opacity:.8}
+.back-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn-ghost{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2)}
+html.dark .btn-ghost{background:rgba(18,20,31,.08);border-color:rgba(18,20,31,.15)}
+
+/* ================= KOSAKATA ================= */
+.search{width:100%;border-radius:999px;border:1px solid var(--ring);background:var(--card);padding:13px 22px;font:inherit;font-size:14px;font-weight:600;color:var(--text);box-shadow:var(--shadow-soft)}
+.search::placeholder{color:var(--faint)}
+.voc-list{display:grid;gap:12px;margin-top:14px}
+.voc-card{padding:16px}
+.voc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.voc-jp{font-family:var(--font-kana);font-size:22px;font-weight:900}
+.voc-r{color:var(--faint);font-size:12px;font-weight:600}
+.voc-id{font-weight:700;font-size:14px}
+.voc-actions{display:flex;gap:6px;align-items:center}
+.voc-sent{margin-top:10px;border-radius:16px;background:var(--soft);padding:12px;display:grid;gap:4px}
+.voc-sent-jp{font-family:var(--font-kana);font-weight:700;font-size:14px;line-height:1.6}
+.voc-sent-r{font-size:11px;color:var(--faint)}
+.voc-sent-id{font-size:12px;color:var(--matcha-text);font-weight:600}
+.load-more{margin:16px auto 0;display:block}
+
+/* ================= PROGRES ================= */
+.stats-grid{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.stat-card{display:flex;align-items:center;gap:16px;grid-column:span 2}
+.stat-num{font-family:var(--font-disp);font-size:28px;font-weight:900}
+.stat-sub{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.sun-t{color:var(--sun-text)} .mikan-t{color:var(--mikan-text)} .grape-t{color:var(--grape)} .matcha-t{color:var(--matcha-text)}
+.rows-grid{display:grid;gap:12px;margin-top:20px}
+.row-card{display:flex;align-items:center;gap:12px;padding:14px}
+.row-label{width:48px;justify-content:center;flex-shrink:0}
+.row-cells{display:flex;flex-wrap:wrap;gap:8px}
+.kcell{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;font-family:var(--font-kana);font-size:20px;font-weight:700;transition:transform .15s}
+.kcell:hover{transform:scale(1.1)}
+.kcell:active{transform:scale(.95)}
+.kcell-off{background:var(--soft);color:var(--faint);opacity:.75}
+.reset-wrap{margin-top:24px;text-align:center}
+.reset-btn{font-size:12px;font-weight:700;color:var(--rose);text-decoration:underline;text-underline-offset:4px}
+
+/* ================= TOAST & ANIMASI ================= */
+#toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);z-index:50;background:var(--text);color:var(--bg);padding:10px 20px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:var(--shadow-lift);opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.pop{animation:popIn .5s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes popIn{0%{transform:scale(.5) rotate(-6deg);opacity:0}60%{transform:scale(1.08) rotate(2deg)}100%{transform:scale(1)}}
+.floaty{animation:floaty 4.5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.float-pt{position:absolute;left:50%;top:-6px;transform:translateX(-50%);animation:riseFade .9s ease-out forwards;font-weight:800;white-space:nowrap;color:var(--matcha-text)}
+@keyframes riseFade{0%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-30px}}
+.flame{animation:flame .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes flame{0%{transform:scale(.4) rotate(-12deg)}100%{transform:scale(1)}}
+.burst-p{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:9999px;animation:burst .7s ease-out forwards;pointer-events:none}
+@keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(.2);opacity:0}}
+.speaking{position:relative}
+.speaking::after{content:'';position:absolute;inset:-6px;border-radius:inherit;border:3px solid var(--gc,var(--sakura));animation:ringP 1s ease-out infinite;pointer-events:none}
+@keyframes ringP{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.3);opacity:0}}
+.anim-in{animation:viewIn .45s cubic-bezier(.2,.85,.3,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+
+@media (min-width:640px){
+  .tabs{display:flex}
+  .bottomnav{display:none}
+  .main{padding-bottom:56px}
+  .hint-desk{display:inline}
+  .stats-grid{grid-template-columns:repeat(4,1fr)}
+  .stat-card{grid-column:span 1}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+
+<body>
+<div class="bg-layer" aria-hidden="true">
+  <div class="bg-waves"></div>
+  <div class="bg-tints"></div>
+  <div id="floaters"></div>
+</div>
+<div id="toast"></div>
+
+<header class="header">
+  <div class="header-in">
+    <a class="logo" href="#" onclick="return false">
+      <span class="logo-tile">あ</span>
+      <span class="logo-text">Hiragana<em>Flow</em></span>
+    </a>
+    <nav class="tabs" aria-label="Navigasi utama">
+      <button class="tab navbtn is-active" data-view="feed">🎞️ Feed</button>
+      <button class="tab navbtn" data-view="quiz">🎮 Kuis</button>
+      <button class="tab navbtn" data-view="cards">🎴 Kartu</button>
+      <button class="tab navbtn" data-view="vocab">📚 Kosakata</button>
+      <button class="tab navbtn" data-view="progress">📈 Progres</button>
+    </nav>
+    <div class="head-actions">
+      <button id="soundBtn" class="btn-icon" aria-label="Suara" title="Suara">🔊</button>
+      <button id="themeBtn" class="btn-icon" aria-label="Tema" title="Tema">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ================= FEED ================= -->
+  <section data-panel="feed" class="panel-narrow">
+    <div class="view-head">
+      <div>
+        <p class="eyebrow eyebrow-sakura">Mode Feed</p>
+        <h1 class="view-title">Belajar Santai 🎞️</h1>
+      </div>
+      <button id="autospeakBtn" class="chip chip-soft" title="Suara otomatis saat huruf berganti">🔊 Auto: ON</button>
+    </div>
+    <div id="stage" class="stage" style="--gc:#FF7AA2">
+      <div class="stage-blob b1"></div>
+      <div class="stage-blob b2"></div>
+      <div class="stage-top">
+        <span id="feedGroup" class="chip">Baris A</span>
+        <span class="pos-label"><span id="feedPos">1</span><span class="dim">/71</span></span>
+      </div>
+      <div class="floaty stage-mid">
+        <div id="feedKana" class="kana-big pop">あ</div>
+        <div id="feedRomaji" class="romaji-pill">a</div>
+      </div>
+      <div class="stage-ex">
+        <button id="feedExSpeak" class="btn-icon btn-sm" aria-label="Dengar contoh kata">🔉</button>
+        <p class="ex-line"><span id="feedExK" class="ex-kana">あさ</span> <span id="feedExR" class="ex-romaji">asa</span> · <span id="feedExM">pagi</span></p>
+      </div>
+    </div>
+    <div class="track" style="margin-top:12px"><div id="feedBar" class="track-fill" style="width:1.4%"></div></div>
+    <div id="feedControls" class="controls">
+      <button id="feedPrev" class="btn-icon" aria-label="Sebelumnya">←</button>
+      <button id="feedSpeak" class="btn-icon btn-lg" aria-label="Dengar pelafalan" style="--gc:#FF7AA2">🔊</button>
+      <button id="feedNext" class="btn-icon" aria-label="Berikutnya">→</button>
+    </div>
+    <div class="learn-row">
+      <button id="feedLearn" class="btn-soft">Tandai dikuasai ✓</button>
+      <span id="feedLearnedChip" class="chip chip-matcha">✓ 0 dikuasai</span>
+    </div>
+    <p class="hint">Geser layar / tombol ← → · suara otomatis 🇯🇵 ja-JP <span class="hint-desk">· keyboard: ← → spasi</span></p>
+  </section>
+
+  <!-- ================= KUIS ================= -->
+  <section data-panel="quiz" class="panel-narrow hidden">
+    <div class="view-head">
+      <div>
+        <p class="eyebrow eyebrow-sky">Mode Kuis</p>
+        <h1 class="view-title">Audio &amp; Kecepatan 🎮</h1>
+      </div>
+    </div>
+    <div id="quizSetup" class="card stack-card">
+      <div class="stack">
+        <button class="qmode is-on" data-qmode="audio">
+          <span class="qmode-ico">🎧</span>
+          <span><b>Tebak dari Suara</b><small>Dengarkan pelafalan Jepang, pilih huruf yang benar.</small></span>
+        </button>
+        <button class="qmode" data-qmode="romaji">
+          <span class="qmode-ico">⚡</span>
+          <span><b>Tebak dari Romaji</b><small>Lihat cara baca, pilih hiragananya secepat kilat.</small></span>
+        </button>
+        <button class="qmode" data-qmode="vocab">
+          <span class="qmode-ico">📚</span>
+          <span><b>Tebak Kosakata</b><small>Lihat arti Indonesia, pilih kata Jepangnya (1000+ kata).</small></span>
+        </button>
+      </div>
+      <label class="opt-row"><input type="checkbox" id="qDakuten" class="switch"> <span>Sertakan dakuten &amp; handakuten <span class="kana-inline">(が・ば・ぱ)</span></span></label>
+      <label class="opt-row"><input type="checkbox" id="qLearned" class="switch"> <span>Hanya huruf yang sudah dikuasai (<span id="qLearnedCount">0</span>)</span></label>
+      <div class="setup-foot">
+        <span class="chip chip-sun">🏆 Rekor kamu: <b id="qHigh">0</b></span>
+        <span class="mini-note">10 soal · combo = poin ekstra 🔥</span>
+      </div>
+      <button id="quizStart" class="btn-primary wide">Mulai Kuis ▶</button>
+    </div>
+
+    <div id="quizPlay" class="hidden">
+      <div class="play-top">
+        <span id="quizRound" class="chip chip-sky">Soal 1/10</span>
+        <div class="play-chips">
+          <span id="comboChip" class="chip chip-mikan hidden">🔥 x2</span>
+          <span id="scoreWrap" class="chip chip-sun score-wrap">⭐ <b id="quizScore">0</b></span>
+        </div>
+      </div>
+      <div class="track"><div id="quizBar" class="track-fill" style="width:100%"></div></div>
+      <div class="card prompt-card">
+        <div id="quizListen" class="prompt-col">
+          <button id="quizSpeak" class="btn-icon btn-xl" aria-label="Putar suara" style="--gc:#FF7AA2">🔊</button>
+          <p class="prompt-note">Dengarkan baik-baik, lalu pilih hurufnya 👂</p>
+        </div>
+        <div id="quizReadBox" class="prompt-col hidden">
+          <div id="quizRomaji" class="romaji-big">ka</div>
+          <p class="prompt-note">Huruf mana yang dibaca seperti itu? ⚡</p>
+        </div>
+        <div id="quizVocabBox" class="prompt-col hidden">
+          <div id="quizVocabMeaning" class="vocab-big">air</div>
+          <p class="prompt-note">Kata Jepang mana yang punya arti ini? 📚</p>
+        </div>
+      </div>
+      <div id="quizOpts" class="opts-grid"></div>
+    </div>
+
+    <div id="quizEnd" class="card end-card hidden">
+      <span id="endBadge" class="chip chip-sun hidden">🎉 REKOR BARU!</span>
+      <p class="end-label">Skor kamu</p>
+      <div id="endScore" class="end-score">0</div>
+      <div class="end-stats">
+        <div class="stat-mini"><b id="endCorrect">0</b><p>BENAR</p></div>
+        <div class="stat-mini"><b id="endAcc">0%</b><p>AKURASI</p></div>
+        <div class="stat-mini"><b id="endCombo">0🔥</b><p>COMBO</p></div>
+      </div>
+      <div class="end-actions">
+        <button id="btnAgain" class="btn-primary">Main Lagi 🔁</button>
+        <button id="btnSetup" class="btn-soft">Pengaturan</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FLASHCARD ================= -->
+  <section data-panel="cards" class="panel-narrow hidden">
+    <div class="view-head">
+      <div>
+        <p class="eyebrow eyebrow-matcha">Mode Kartu</p>
+        <h1 class="view-title">Flashcard Estetik 🎴</h1>
+      </div>
+      <button id="shuffleBtn" class="chip chip-soft">🔀 Acak</button>
+    </div>
+    <div class="persp">
+      <div id="flashInner" class="card3d" style="--gc:#FF7AA2">
+        <div class="face front">
+          <div id="flashTint" class="flash-tint"></div>
+          <div id="flashGhost" class="flash-ghost">A</div>
+          <div class="face-top">
+            <span id="flashGroup" class="chip">Baris A</span>
+            <span id="flashCount" class="pos-label">1/71</span>
+          </div>
+          <div class="floaty flash-kana" id="flashKana">あ</div>
+          <div class="face-bottom">
+            <button id="flashSpeak" class="btn-icon" aria-label="Dengar pelafalan" style="--gc:#FF7AA2">🔊</button>
+            <p class="flip-hint">ketuk kartu untuk membalik ↻</p>
+          </div>
+        </div>
+        <div class="face back">
+          <div>
+            <div class="back-bar"></div>
+            <p class="back-label">Cara baca</p>
+            <div id="flashRomaji" class="back-romaji">a</div>
+          </div>
+          <div class="back-ex">
+            <p class="back-ex-label">Contoh kata</p>
+            <p><span id="flashExK" class="ex-kana">あさ</span> <span id="flashExR" class="back-ex-romaji">asa</span></p>
+            <p id="flashExM" class="back-ex-mean">pagi</p>
+          </div>
+          <div class="back-actions">
+            <button id="flashExSpeak" class="btn-icon btn-ghost" aria-label="Dengar contoh">🔉</button>
+            <button id="flashLearn" class="btn-soft btn-ghost">Tandai dikuasai ✓</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="cardPrev" class="btn-icon" aria-label="Kartu sebelumnya">←</button>
+      <button id="cardFlip" class="btn-icon btn-lg" aria-label="Balik kartu">↻</button>
+      <button id="cardNext" class="btn-icon" aria-label="Kartu berikutnya">→</button>
+    </div>
+    <p class="hint">Swipe kiri/kanan untuk pindah kartu · ketuk untuk balik</p>
+  </section>
+
+  <!-- ================= KOSAKATA ================= -->
+  <section data-panel="vocab" class="panel-narrow hidden">
+    <div class="view-head">
+      <div>
+        <p class="eyebrow eyebrow-mikan">Mode Kosakata</p>
+        <h1 class="view-title">Bank Kata 📚</h1>
+      </div>
+      <span class="chip chip-grape"><span id="vocTotal">0</span> kata · <span id="vocLearnedChip">0 hafal</span></span>
+    </div>
+    <input id="vocSearch" class="search" type="search" placeholder="🔍 Cari kata… (jepang / romaji / indonesia)">
+    <div id="vocList" class="voc-list"></div>
+    <button id="vocMore" class="btn-soft load-more">Muat lebih banyak ▼</button>
+    <p class="hint">Ketuk 🔉 untuk mendengar kalimatnya · tandai ✓ kalau sudah hafal</p>
+  </section>
+
+  <!-- ================= PROGRES ================= -->
+  <section data-panel="progress" class="panel-wide hidden">
+    <div class="view-head">
+      <div>
+        <p class="eyebrow eyebrow-grape">Statistik</p>
+        <h1 class="view-title">Jejak Belajarmu 📈</h1>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="card stat-card">
+        <svg viewBox="0 0 64 64" style="width:64px;height:64px;transform:rotate(-90deg);flex-shrink:0">
+          <circle cx="32" cy="32" r="26" fill="none" stroke-width="8" style="stroke:var(--soft)"></circle>
+          <circle id="donutArc" cx="32" cy="32" r="26" fill="none" stroke="#FF7AA2" stroke-width="8" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" style="transition:stroke-dashoffset .7s"></circle>
+        </svg>
+        <div>
+          <div class="stat-num"><span id="pLearned">0</span><span class="dim" style="font-size:16px">/71</span></div>
+          <p class="stat-sub">huruf dikuasai</p>
+        </div>
+      </div>
+      <div class="card"><p class="stat-sub">🏆 REKOR KUIS</p><div id="pHigh" class="stat-num sun-t">0</div></div>
+      <div class="card"><p class="stat-sub">🔥 COMBO TERBAIK</p><div id="pCombo" class="stat-num mikan-t">0</div></div>
+      <div class="card"><p class="stat-sub">📚 KOSAKATA HAFAL</p><div id="pVocab" class="stat-num matcha-t">0</div></div>
+    </div>
+    <div id="rowsGrid" class="rows-grid"></div>
+    <div class="reset-wrap"><button id="resetBtn" class="reset-btn">Hapus semua progres</button></div>
+  </section>
+</main>
+
+<nav class="bottomnav" aria-label="Navigasi bawah">
+  <div class="bottomnav-in">
+    <button class="mnav navbtn is-active" data-view="feed"><span class="em">🎞️</span>Feed</button>
+    <button class="mnav navbtn" data-view="quiz"><span class="em">🎮</span>Kuis</button>
+    <button class="mnav navbtn" data-view="cards"><span class="em">🎴</span>Kartu</button>
+    <button class="mnav navbtn" data-view="vocab"><span class="em">📚</span>Kata</button>
+    <button class="mnav navbtn" data-view="progress"><span class="em">📈</span>Progres</button>
+  </div>
+</nav>
+
+<script>
+/* ============================================================
+   HiraganaFlow — data, state, logika
+   ============================================================ */
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- DATA 71 HIRAGANA ---------- */
+const RAW = [
+['あ','a','あさ','asa','pagi'],['い','i','いえ','ie','rumah'],['う','u','うみ','umi','laut'],['え','e','えき','eki','stasiun'],['お','o','おちゃ','ocha','teh'],
+['か','ka','かさ','kasa','payung'],['き','ki','き','ki','pohon'],['く','ku','くち','kuchi','mulut'],['け','ke','けーき','keeki','kue'],['こ','ko','こころ','kokoro','hati'],
+['さ','sa','さくら','sakura','bunga sakura'],['し','shi','しろ','shiro','putih'],['す','su','すし','sushi','sushi'],['せ','se','せかい','sekai','dunia'],['そ','so','そら','sora','langit'],
+['た','ta','たまご','tamago','telur'],['ち','chi','ちず','chizu','peta'],['つ','tsu','つき','tsuki','bulan'],['て','te','てがみ','tegami','surat'],['と','to','とり','tori','burung'],
+['な','na','なつ','natsu','musim panas'],['に','ni','にほん','nihon','Jepang'],['ぬ','nu','いぬ','inu','anjing'],['ね','ne','ねこ','neko','kucing'],['の','no','のり','nori','rumput laut'],
+['は','ha','はな','hana','bunga'],['ひ','hi','ひと','hito','orang'],['ふ','fu','ふじさん','fujisan','Gunung Fuji'],['へ','he','へや','heya','kamar'],['ほ','ho','ほし','hoshi','bintang'],
+['ま','ma','まど','mado','jendela'],['み','mi','みみ','mimi','telinga'],['む','mu','むし','mushi','serangga'],['め','me','め','me','mata'],['も','mo','もみじ','momiji','daun maple'],
+['や','ya','やま','yama','gunung'],['ゆ','yu','ゆき','yuki','salju'],['よ','yo','よる','yoru','malam'],
+['ら','ra','らーめん','raamen','ramen'],['り','ri','りんご','ringo','apel'],['る','ru','るす','rusu','keluar rumah'],['れ','re','れい','rei','nol'],['ろ','ro','ろうか','rouka','koridor'],
+['わ','wa','わたし','watashi','saya'],['を','wo','みずを','mizu wo','(partikel objek)'],['ん','n','でんわ','denwa','telepon'],
+['が','ga','がっこう','gakkou','sekolah'],['ぎ','gi','ぎんこう','ginkou','bank'],['ぐ','gu','ごご','gogo','sore'],['げ','ge','げんき','genki','sehat'],['ご','go','ご','go','lima'],
+['ざ','za','ざっし','zasshi','majalah'],['じ','ji','じかん','jikan','waktu'],['ず','zu','ズボン','zubon','celana'],['ぜ','ze','ぜんぶ','zenbu','semua'],['ぞ','zo','ぞう','zou','gajah'],
+['だ','da','だいがく','daigaku','kampus'],['ぢ','ji','はなぢ','hanaji','mimisan'],['づ','zu','つづく','tsuzuku','berlanjut'],['で','de','でんしゃ','densha','kereta'],['ど','do','どあ','doa','pintu'],
+['ば','ba','バス','basu','bus'],['び','bi','ビール','biiru','bir'],['ぶ','bu','ぶた','buta','babi'],['べ','be','べんとう','bentou','bekal'],['ぼ','bo','ぼうし','boushi','topi'],
+['ぱ','pa','パン','pan','roti'],['ぴ','pi','ピアノ','piano','piano'],['ぷ','pu','ぷーる','puuru','kolam renang'],['ぺ','pe','ペン','pen','pena'],['ぽ','po','ポケット','poketto','saku'],
+];
+const KANA = RAW.map((d,i)=>({ id:i, k:d[0], r:d[1], ex:d[2], exr:d[3], exm:d[4], voiced:i>=46, rare:(d[0]==='ぢ'||d[0]==='づ') }));
+const TOTAL = KANA.length;
+const GROUP_DEFS = [['A',0,5],['K',5,5],['S',10,5],['T',15,5],['N',20,5],['H',25,5],['M',30,5],['Y',35,3],['R',38,5],['W',43,3],['G',46,5],['Z',51,5],['D',56,5],['B',61,5],['P',66,5]];
+const GC = ['#FF7AA2','#FF9E5E','#FFC94D','#5BC97C','#56B4F4','#A78BFA'];
+const groupIndexOf = id => GROUP_DEFS.findIndex(g => id>=g[1] && id<g[1]+g[2]);
+const groupColor   = id => GC[groupIndexOf(id) % GC.length];
+const groupOf      = id => GROUP_DEFS[groupIndexOf(id)];
+
+/* ============================================================
+   MESIN KALIMAT: template per "frame" — satu kata bisa jadi
+   kalimat panjang JP + romaji + ID tanpa nulis 1000 kalimat manual
+   ============================================================ */
+const FRAMES = {
+ food:  { jp:'きょうのよる、かぞくと{w}をたべました。とてもおいしかったです。', r:'kyou no yoru, kazoku to {r} o tabemashita. totemo oishikatta desu.', id:'Malam ini saya makan {w} bersama keluarga, rasanya enak sekali.' },
+ drink: { jp:'さむいあさ、わたしはいつもあたたかい{w}をのみます。', r:'samui asa, watashi wa itsumo atatakai {r} o nomimasu.', id:'Di pagi yang dingin, saya selalu minum {w} yang hangat.' },
+ taste: { jp:'このレストランのりょうりは{w}です。またきたいです。', r:'kono resutoran no ryouri wa {r} desu. mata kitai desu.', id:'Masakan di restoran ini {w}, saya ingin datang lagi.' },
+ obj:   { jp:'わたしはあたらしい{w}をかいました。まいにちつかっています。', r:'watashi wa atarashii {r} o kaimashita. mainichi tsukatte imasu.', id:'Saya membeli {w} baru, dan saya memakainya setiap hari.' },
+ place: { jp:'らいしゅう、ともだちと{w}へいきます。たのしみにしています。', r:'raishuu, tomodachi to {r} e ikimasu. tanoshimi ni shite imasu.', id:'Minggu depan saya pergi ke {w} bersama teman, saya tidak sabar.' },
+ person:{ jp:'わたしの{w}はとてもやさしいです。いつもてつだってくれます。', r:'watashi no {r} wa totemo yasashii desu. itsumo tetsudatte kuremasu.', id:'{w} saya sangat baik, dia selalu membantu saya.' },
+ animal:{ jp:'わたしは{w}がすきです。なぜなら、とてもかわいいからです。', r:'watashi wa {r} ga suki desu. nazenara, totemo kawaii kara desu.', id:'Saya suka {w}, karena sangat lucu.' },
+ nature:{ jp:'にほんの{w}はとてもうつくしいです。たくさんしゃしんをとりました。', r:'nihon no {r} wa totemo utsukushii desu. takusan shashin o torimashita.', id:'{w} di Jepang sangat indah, saya mengambil banyak foto.' },
+ body:  { jp:'きのうからわたしの{w}がちょっといたいです。きゅうけいがひつようです。', r:'kinou kara watashi no {r} ga chotto itai desu. kyuukei ga hitsuyou desu.', id:'Sejak kemarin {w} saya agak sakit, saya perlu istirahat.' },
+ cond:  { jp:'きょうは{w}です。だから、はやめにねます。', r:'kyou wa {r} desu. dakara, hayame ni nemasu.', id:'Hari ini saya {w}, jadi saya akan tidur lebih awal.' },
+ time:  { jp:'{w}、わたしはとしょかんでべんきょうします。それがしゅうかんです。', r:'{r}, watashi wa toshokan de benkyou shimasu. sore ga shuukan desu.', id:'{w}, saya belajar di perpustakaan, itu sudah jadi kebiasaan.' },
+ count: { jp:'きょうしつに{w}にんのせいとがいます。みんながんばっています。', r:'kyoushitsu ni {r} nin no seito ga imasu. minna ganbatte imasu.', id:'Ada {w} murid di kelas, semuanya berusaha keras.' },
+ month: { jp:'わたしのたんじょうびは{w}です。パーティーをします。', r:'watashi no tanjoubi wa {r} desu. paatii o shimasu.', id:'Ulang tahun saya pada {w}, saya akan mengadakan pesta.' },
+ hour:  { jp:'まいにち{w}にねます。あさははやくおきます。', r:'mainichi {r} ni nemasu. asa wa hayaku okimasu.', id:'Setiap hari saya tidur jam {w}, dan bangun pagi-pagi.' },
+ verb:  { jp:'わたしはまいにち{w}。そのあと、ごはんをたべます。', r:'watashi wa mainichi {r}. sono ato, gohan o tabemasu.', id:'Setiap hari saya {w}, setelah itu saya makan.' },
+ iadj:  { jp:'わたしのへやは{w}です。でも、とてもきにいっています。', r:'watashi no heya wa {r} desu. demo, totemo ki ni itte imasu.', id:'Kamar saya {w}, tapi saya sangat menyukainya.' },
+ price: { jp:'このでんわは{w}です。でも、せいのうはすごいです。', r:'kono denwa wa {r} desu. demo, seinou wa sugoi desu.', id:'Telepon ini {w}, tapi performanya luar biasa.' },
+ weather:{ jp:'きょうのてんきは{w}です。ふくをえらぶのがたいへんです。', r:'kyou no tenki wa {r} desu. fuku o erabu no ga taihen desu.', id:'Cuaca hari ini {w}, memilih baju jadi susah.' },
+ naadj: { jp:'あの{w}なひとがわたしのせんぱいです。みんなにんきものです。', r:'ano {r} na hito ga watashi no senpai desu. minna ninkimono desu.', id:'Orang yang {w} itu senior saya, dia populer.' },
+ adv:   { jp:'かれは{w}あるきます。いそがないせいかくです。', r:'kare wa {r} arukimasu. isoganai seikaku desu.', id:'Dia berjalan {w}, dia tipe yang tidak terburu-buru.' },
+ expr:  { jp:'まいにちのせいかつで、わたしはよく「{w}」といいます。', r:'mainichi no seikatsu de, watashi wa yoku {r} to iimasu.', id:'Dalam keseharian, saya sering mengucapkan "{w}".' },
+ color: { jp:'わたしのすきないろは{w}です。おしゃれだとおもいます。', r:'watashi no suki na iro wa {r} desu. oshare da to omoimasu.', id:'Warna favorit saya adalah {w}, menurut saya stylish.' },
+ feel:  { jp:'しけんのまえ、わたしは{w}をかんじます。でもがんばります。', r:'shiken no mae, watashi wa {r} o kanjimasu. demo ganbarimasu.', id:'Sebelum ujian saya merasakan {w}, tapi saya akan berusaha.' },
+ abst:  { jp:'わたしにとって、{w}はいちばんたいせつなものです。', r:'watashi ni totte, {r} wa ichiban taisetsu na mono desu.', id:'Bagi saya, {w} adalah hal yang paling penting.' },
+};
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+function sentenceOf(v){
+  const f = FRAMES[v.f] || FRAMES.obj;
+  return { jp: f.jp.replaceAll('{w}',v.jp), r: f.r.replaceAll('{r}',v.r), id: cap(f.id.replaceAll('{w}',v.idn)) };
+}
+
+/* ---------- KOSAKATA INTI (ditulis manual, ±850 kata) ---------- */
+const VOCAB_RAW = [
+/* ucapan */
+['こんにちは','konnichiwa','halo / selamat siang','expr'],['おはようございます','ohayou gozaimasu','selamat pagi','expr'],['こんばんは','konbanwa','selamat malam','expr'],['さようなら','sayounara','selamat tinggal','expr'],['おやすみなさい','oyasuminasai','selamat tidur','expr'],['ありがとう','arigatou','terima kasih','expr'],['どういたしまして','douitashimase','sama-sama','expr'],['すみません','sumimasen','permisi / maaf','expr'],['ごめんなさい','gomennasai','maaf','expr'],['おねがいします','onegai shimasu','tolong ya','expr'],['いただきます','itadakimasu','selamat makan','expr'],['ごちそうさま','gochisousama','terima kasih atas makanannya','expr'],['はじめまして','hajimemashite','salam kenal','expr'],['よろしくおねがいします','yoroshiku onegai shimasu','mohon bantuannya','expr'],['ただいま','tadaima','saya pulang','expr'],['おかえり','okaeri','selamat datang kembali','expr'],['いってきます','ittekimasu','saya berangkat','expr'],['いってらっしゃい','itterasshai','hati-hati di jalan','expr'],['おつかれさま','otsukaresama','terima kasih kerja kerasnya','expr'],['かんぱい','kanpai','bersulang','expr'],['おまたせ','omatasе','maaf membuat menunggu','expr'],['だいじょうぶ','daijoubu','tidak apa-apa','expr'],['おひさしぶり','ohisashiburi','lama tidak jumpa','expr'],['もしかして','moshikashite','jangan-jangan','expr'],
+/* orang */
+['わたし','watashi','saya','person'],['あなた','anata','kamu','person'],['かれ','kare','dia (lk)','person'],['かのじょ','kanojo','dia (pr)','person'],['わたしたち','watashitachi','kami / kita','person'],['みんな','minna','semuanya','person'],['じぶん','jibun','diri sendiri','person'],['ともだち','tomodachi','teman','person'],['しんゆう','shinyuu','sahabat','person'],['せんせい','sensei','guru','person'],['がくせい','gakusei','murid','person'],['いしゃ','isha','dokter','person'],['かんごし','kangoshi','perawat','person'],['うんてんしゅ','untenshu','sopir','person'],['りょうりにん','ryourinin','koki','person'],['けいさつかん','keisatsukan','polisi','person'],['しょうぼうし','shouboushi','pemadam kebakaran','person'],['かいしゃいん','kaishain','karyawan','person'],['ぎんこういん','ginkouin','pegawai bank','person'],['てんいん','tenin','pramuniaga','person'],['かぞく','kazoku','keluarga','person'],['ちち','chichi','ayah','person'],['はは','haha','ibu','person'],['あに','ani','kakak laki-laki','person'],['あね','ane','kakak perempuan','person'],['おとうと','otouto','adik laki-laki','person'],['いもうと','imouto','adik perempuan','person'],['そふ','sofu','kakek','person'],['そぼ','sobo','nenek','person'],['おじさん','ojisan','paman','person'],['おばさん','obasan','bibi','person'],['むすこ','musuko','anak laki-laki','person'],['むすめ','musume','anak perempuan','person'],['おっと','otto','suami','person'],['つま','tsuma','istri','person'],['あかちゃん','akachan','bayi','person'],['こども','kodomo','anak','person'],['おとな','otona','dewasa','person'],['せんぱい','senpai','senior','person'],['こうはい','kouhai','junior','person'],['しゃちょう','shachou','direktur','person'],['どうりょう','douryou','rekan kerja','person'],['きゃく','kyaku','tamu / pelanggan','person'],
+/* waktu */
+['いま','ima','sekarang','time'],['きょう','kyou','hari ini','time'],['あした','ashita','besok','time'],['あさって','asatte','lusa','time'],['きのう','kinou','kemarin','time'],['おととい','ototoi','kemarin lusa','time'],['けさ','kesa','pagi ini','time'],['ゆうべ','yuube','semalam','time'],['こんや','konya','malam ini','time'],['あさ','asa','pagi','time'],['ひる','hiru','siang','time'],['よる','yoru','malam','time'],['ばん','ban','malam (evening)','time'],['まいにち','mainichi','setiap hari','time'],['まいしゅう','maishuu','setiap minggu','time'],['まいつき','maitsuki','setiap bulan','time'],['まいとし','maitoshi','setiap tahun','time'],['まいあさ','maiasa','setiap pagi','time'],['まいばん','maiban','setiap malam','time'],['いつも','itsumo','selalu','adv'],['ときどき','tokidoki','kadang-kadang','adv'],['よく','yoku','sering','adv'],['たまに','tama ni','jarang','adv'],['すぐ','sugu','segera','adv'],['あとで','atode','nanti','adv'],['さっき','sakki','tadi','adv'],['もう','mou','sudah','adv'],['まだ','mada','belum','adv'],['はじめ','hajime','awal','abst'],['おわり','owari','akhir','abst'],['こんしゅう','konshuu','minggu ini','time'],['せんしゅう','senshuu','minggu lalu','time'],['らいしゅう','raishuu','minggu depan','time'],['こんげつ','kongetsu','bulan ini','time'],['せんげつ','sengetsu','bulan lalu','time'],['らいげつ','raigetsu','bulan depan','time'],['ことし','kotoshi','tahun ini','time'],['きょねん','kyonen','tahun lalu','time'],['らいねん','rainen','tahun depan','time'],['しゅうまつ','shuumatsu','akhir pekan','time'],['きゅうじつ','kyuujitsu','hari libur','time'],['へいじつ','heijitsu','hari kerja','time'],['ひるやすみ','hiruyasumi','istirahat siang','time'],['よなか','yonaka','tengah malam','time'],['あけがた','akegata','subuh','time'],['ゆうがた','yuugata','sore','time'],['ごぜん','gozen','AM (pagi hari)','time'],['ごご','gogo','PM (siang-sore)','time'],['しょうご','shougo','tengah hari','time'],['じかん','jikan','waktu / jam','time'],['ふん','fun','menit','time'],['びょう','byou','detik','time'],['とし','toshi','tahun','time'],['ひ','hi','hari','time'],['せいき','seiki','abad','time'],
+/* alam */
+['そら','sora','langit','nature'],['くも','kumo','awan','nature'],['あめ','ame','hujan','nature'],['ゆき','yuki','salju','nature'],['かぜ','kaze','angin','nature'],['ほし','hoshi','bintang','nature'],['たいよう','taiyou','matahari','nature'],['にじ','niji','pelangi','nature'],['かみなり','kaminari','petir','nature'],['たいふう','taifuu','topan','nature'],['てんき','tenki','cuaca','nature'],['はる','haru','musim semi','nature'],['なつ','natsu','musim panas','nature'],['あき','aki','musim gugur','nature'],['ふゆ','fuyu','musim dingin','nature'],['やま','yama','gunung','nature'],['かわ','kawa','sungai','nature'],['うみ','umi','laut','nature'],['みずうみ','mizuumi','danau','nature'],['もり','mori','hutan','nature'],['き','ki','pohon','nature'],['くさ','kusa','rumput','nature'],['はっぱ','happa','daun','nature'],['いし','ishi','batu','nature'],['すな','suna','pasir','nature'],['たき','taki','air terjun','nature'],['しま','shima','pulau','nature'],['けしき','keshiki','pemandangan','nature'],['ひかり','hikari','cahaya','nature'],['かげ','kage','bayangan','nature'],['つち','tsuchi','tanah','nature'],['しぜん','shizen','alam','nature'],['うちゅう','uchuu','luar angkasa','nature'],['よぞら','yozora','langit malam','nature'],['こおり','koori','es','nature'],['なみ','nami','ombak','nature'],['つき','tsuki','bulan','nature'],
+/* hewan */
+['いぬ','inu','anjing','animal'],['ねこ','neko','kucing','animal'],['とり','tori','burung','animal'],['さかな','sakana','ikan','animal'],['うま','uma','kuda','animal'],['うし','ushi','sapi','animal'],['ぶた','buta','babi','animal'],['にわとり','niwatori','ayam','animal'],['ひつじ','hitsuji','domba','animal'],['やぎ','yagi','kambing','animal'],['さる','saru','monyet','animal'],['うさぎ','usagi','kelinci','animal'],['くま','kuma','beruang','animal'],['しか','shika','rusa','animal'],['きつね','kitsune','rubah','animal'],['おおかみ','ookami','serigala','animal'],['ぞう','zou','gajah','animal'],['とら','tora','harimau','animal'],['らいおん','raion','singa','animal'],['きりん','kirin','jerapah','animal'],['ぱんだ','panda','panda','animal'],['ねずみ','nezumi','tikus','animal'],['かえる','kaeru','katak','animal'],['へび','hebi','ular','animal'],['かめ','kame','kura-kura','animal'],['わに','wani','buaya','animal'],['さめ','same','hiu','animal'],['くじら','kujira','paus','animal'],['いるか','iruka','lumba-lumba','animal'],['ちょう','chou','kupu-kupu','animal'],['はち','hachi','lebah','animal'],['あり','ari','semut','animal'],['とんぼ','tonbo','capung','animal'],['ほたる','hotaru','kunang-kunang','animal'],['すずめ','suzume','burung pipit','animal'],['からす','karasu','gagak','animal'],['こい','koi','ikan koi','animal'],['きんぎょ','kingyo','ikan mas','animal'],['インコ','inko','burung parkit','animal'],['ハムスター','hamusutaa','hamster','animal'],['どうぶつ','doubutsu','hewan','animal'],['ペット','petto','hewan peliharaan','animal'],
+/* makanan & rasa */
+['ごはん','gohan','nasi / makan','food'],['ぱん','pan','roti','food'],['めん','men','mi','food'],['にく','niku','daging','food'],['やさい','yasai','sayur','food'],['くだもの','kudamono','buah','food'],['たまご','tamago','telur','food'],['チーズ','chiizu','keju','food'],['バター','bataa','mentega','food'],['ぎゅうにゅう','gyuunyuu','susu','drink'],['みず','mizu','air','drink'],['おちゃ','ocha','teh','drink'],['こうちゃ','koucha','teh hitam','drink'],['コーヒー','koohii','kopi','drink'],['ジュース','juusu','jus','drink'],['ビール','biiru','bir','drink'],['ワイン','wain','anggur (minuman)','drink'],['みそ','miso','miso','food'],['しょうゆ','shouyu','kecap asin','food'],['さとう','satou','gula','food'],['しお','garam?','garam','food'],['す','su','cuka','food'],['スープ','suupu','sup','food'],['サラダ','sarada','salad','food'],['ケーキ','keeki','kue','food'],['アイスクリーム','aisukuriimu','es krim','food'],['チョコレート','chokoreeto','cokelat','food'],['アメ','ame','permen','food'],['クッキー','kukkii','kukis','food'],['ピザ','piza','pizza','food'],['ハンバーガー','hanbaagaa','burger','food'],['フライドポテト','furaido poteto','kentang goreng','food'],['すし','sushi','sushi','food'],['てんぷら','tenpura','tempura','food'],['ラーメン','raamen','ramen','food'],['うどん','udon','udon','food'],['そば','soba','soba','food'],['とうふ','toufu','tahu','food'],['なっとう','nattou','natto','food'],['のり','nori','nori','food'],['わさび','wasabi','wasabi','food'],['しょうが','shouga','jahe','food'],['にんにく','ninniku','bawang putih','food'],['たまねぎ','tamanegi','bawang bombay','food'],['じゃがいも','jagaimo','kentang','food'],['さつまいも','satsumaimo','ubi','food'],['トマト','tomato','tomat','food'],['きゅうり','kyuuri','mentimun','food'],['にんじん','ninjin','wortel','food'],['だいこん','daikon','lobak','food'],['はくさい','hakusai','sawi putih','food'],['ほうれんそう','hourensou','bayam','food'],['ブロッコリー','burokkorii','brokoli','food'],['キャベツ','kyabetsu','kol','food'],['レタス','retasu','selada','food'],['かぼちゃ','kabocha','labu','food'],['なす','nasu','terung','food'],['ピーマン','piiman','paprika','food'],['きのこ','kinoko','jamur','food'],['りんご','ringo','apel','food'],['バナナ','banana','pisang','food'],['みかん','mikan','jeruk','food'],['いちご','ichigo','stroberi','food'],['ぶどう','budou','anggur','food'],['スイカ','suika','semangka','food'],['メロン','meron','melon','food'],['もも','momo','persik','food'],['なし','nashi','pir','food'],['レモン','remon','lemon','food'],['パイナップル','painappuru','nanas','food'],['マンゴー','mangoo','mangga','food'],['キウイ','kiui','kiwi','food'],['さくらんぼ','sakuranbo','ceri','food'],['あさごはん','asagohan','sarapan','food'],['ひるごはん','hirugohan','makan siang','food'],['ばんごはん','bangohan','makan malam','food'],['おやつ','oyatsu','camilan','food'],['デザート','dezaato','pencuci mulut','food'],['りょうり','ryouri','masakan','food'],['あじ','aji','rasa','abst'],['おかず','okazu','lauk','food'],['おべんとう','obentou','bekal','food'],['おかし','okashi','makanan ringan','food'],['のみもの','nomimono','minuman','drink'],['たべもの','tabemono','makanan','food'],['おいしい','oishii','enak','taste'],['まずい','mazui','tidak enak','taste'],['あまい','amai','manis','taste'],['からい','karai','pedas','taste'],['にがい','nigai','pahit','taste'],['すっぱい','suppai','asam','taste'],['しおからい','shiokarai','asin','taste'],['つめたい','tsumetai','dingin (minuman)','taste'],
+/* tubuh & kondisi */
+['あたま','atama','kepala','body'],['かみ','kami','rambut','body'],['かお','kao','wajah','body'],['め','me','mata','body'],['みみ','mimi','telinga','body'],['はな','hana','hidung','body'],['くち','kuchi','mulut','body'],['は','ha','gigi','body'],['した','shita','lidah','body'],['のど','nodo','tenggorokan','body'],['くび','kubi','leher','body'],['かた','kata','bahu','body'],['うで','ude','lengan','body'],['て','te','tangan','body'],['ゆび','yubi','jari','body'],['つめ','tsume','kuku','body'],['むね','mune','dada','body'],['おなか','onaka','perut','body'],['せなか','senaka','punggung','body'],['こし','koshi','pinggang','body'],['あし','ashi','kaki','body'],['ひざ','hiza','lutut','body'],['はだ','hada','kulit','body'],['ち','chi','darah','body'],['ほね','hone','tulang','body'],['きんにく','kinniku','otot','body'],['びょうき','byouki','penyakit','body'],['かぜ','kaze','masuk angin','body'],['ねつ','netsu','demam','body'],['せき','seki','batuk','body'],['くしゃみ','kushami','bersin','body'],['いたみ','itami','nyeri','body'],['くすり','kusuri','obat','obj'],['びょういん','byouin','rumah sakit','place'],['けんこう','kenkou','kesehatan','abst'],['げんき','genki','bersemangat','naadj'],['つかれた','tsukareta','lelah','cond'],['ねむい','nemui','mengantuk','cond'],['きもちいい','kimochi ii','nyaman','cond'],
+/* rumah & benda */
+['いえ','ie','rumah','obj'],['へや','heya','kamar','obj'],['ドア','doa','pintu','obj'],['まど','mado','jendela','obj'],['かべ','kabe','dinding','obj'],['ゆか','yuka','lantai','obj'],['てんじょう','tenjou','langit-langit','obj'],['かいだん','kaidan','tangga','obj'],['だいどころ','daidokoro','dapur','obj'],['ふろ','furo','kamar mandi','obj'],['トイレ','toire','toilet','obj'],['にわ','niwa','halaman','obj'],['ベッド','beddo','tempat tidur','obj'],['つくえ','tsukue','meja','obj'],['いす','isu','kursi','obj'],['ソファ','sofa','sofa','obj'],['たな','tana','rak','obj'],['かがみ','kagami','cermin','obj'],['とけい','tokei','jam','obj'],['かさ','kasa','payung','obj'],['かぎ','kagi','kunci','obj'],['さいふ','saifu','dompet','obj'],['かばん','kaban','tas','obj'],['けいたいでんわ','keitai denwa','HP','obj'],['パソコン','pasokon','laptop','obj'],['テレビ','terebi','TV','obj'],['ラジオ','rajio','radio','obj'],['カメラ','kamera','kamera','obj'],['でんわ','denwa','telepon','obj'],['でんき','denki','listrik','obj'],['ライト','raito','lampu','obj'],['でんち','denchi','baterai','obj'],['じゅうでんき','juudenki','charger','obj'],['イヤホン','iyahon','earphone','obj'],['ほん','hon','buku','obj'],['ノート','nooto','buku catatan','obj'],['ペン','pen','pena','obj'],['えんぴつ','enpitsu','pensil','obj'],['けしゴム','keshigomu','penghapus','obj'],['かみ','kami','kertas','obj'],['ふうとう','fuutou','amplop','obj'],['きって','kitte','perangko','obj'],['しんぶん','shinbun','koran','obj'],['ざっし','zasshi','majalah','obj'],['ちず','chizu','peta','obj'],['じしょ','jisho','kamus','obj'],['え','e','gambar','obj'],['しゃしん','shashin','foto','obj'],['おんがく','ongaku','musik','abst'],['うた','uta','lagu','obj'],['えいが','eiga','film','obj'],['ゲーム','geemu','game','obj'],['おもちゃ','omocha','mainan','obj'],['ぬいぐるみ','nuigurumi','boneka','obj'],['ボール','booru','bola','obj'],['じてんしゃ','jitensha','sepeda','obj'],['くるま','kuruma','mobil','obj'],['バス','basu','bus','obj'],['でんしゃ','densha','kereta','obj'],['ひこうき','hikouki','pesawat','obj'],['ふね','fune','kapal','obj'],['えき','eki','stasiun','place'],['くうこう','kuukou','bandara','place'],['みち','michi','jalan','place'],['はし','hashi','jembatan','obj'],['しんごう','shingou','lampu lalu lintas','obj'],['きた','kita','utara','place'],['みなみ','minami','selatan','place'],['ひがし','higashi','timur','place'],['にし','nishi','barat','place'],['みぎ','migi','kanan','place'],['ひだり','hidari','kiri','place'],['まえ','mae','depan','place'],['うしろ','ushiro','belakang','place'],['うえ','ue','atas','place'],['した','shita','bawah','place'],['なか','naka','dalam','place'],['そと','soto','luar','place'],['ちかく','chikaku','dekat','place'],['とおく','tooku','jauh','place'],
+/* tempat */
+['がっこう','gakkou','sekolah','place'],['だいがく','daigaku','universitas','place'],['かいしゃ','kaisha','kantor','place'],['こうじょう','koujou','pabrik','place'],['みせ','mise','toko','place'],['コンビニ','konbini','minimarket','place'],['スーパー','suupaa','supermarket','place'],['デパート','depaato','mall','place'],['いち','ichiba','pasar','place'],['ぎんこう','ginkou','bank','place'],['ゆうびんきょく','yuubinkyoku','kantor pos','place'],['としょかん','toshokan','perpustakaan','place'],['やっきょく','yakkyoku','apotek','place'],['こうえん','kouen','taman','place'],['じんじゃ','jinja','kuil shinto','place'],['おてら','otera','kuil buddha','place'],['きょうかい','kyoukai','gereja','place'],['はくぶつかん','hakubutsukan','museum','place'],['びじゅつかん','bijutsukan','galeri seni','place'],['えいがかん','eigakan','bioskop','place'],['ホテル','hoteru','hotel','place'],['りょかん','ryokan','penginapan jepang','place'],['アパート','apaato','apartemen','place'],['マンション','manshon','kondominium','place'],['ビル','biru','gedung','place'],['きょうしつ','kyoushitsu','ruang kelas','place'],['ろうか','rouka','koridor','place'],['たいいくかん','taiikukan','gymnasium','place'],['プール','puuru','kolam renang','place'],['うんどうじょう','undoujou','lapangan','place'],['まち','machi','kota','place'],['むら','mura','desa','place'],['くに','kuni','negara','place'],['がいこく','gaikoku','luar negeri','place'],['かいがい','kaigai','luar negeri (overseas)','place'],['とうきょう','toukyou','Tokyo','place'],['きょうと','kyouto','Kyoto','place'],['おおさか','oosaka','Osaka','place'],['にほん','nihon','Jepang','place'],['インドネシア','indoneshia','Indonesia','place'],['ジャカルタ','jakaruta','Jakarta','place'],['バリとう','baritou','pulau Bali','place'],['アジア','ajia','Asia','place'],['ヨーロッパ','yooroppa','Eropa','place'],['アメリカ','amerika','Amerika','place'],['せかい','sekai','dunia','place'],
+/* kata kerja (bentuk masu) */
+['いきます','ikimasu','pergi','verb'],['きます','kimasu','datang','verb'],['かえります','kaerimasu','pulang','verb'],['みます','mimasu','melihat','verb'],['ききます','kikimasu','mendengar','verb'],['よみます','yomimasu','membaca','verb'],['かきます','kakimasu','menulis','verb'],['はなします','hanashimasu','berbicara','verb'],['たべます','tabemasu','makan','verb'],['のみます','nomimasu','minum','verb'],['ねます','nemasu','tidur','verb'],['おきます','okimasu','bangun tidur','verb'],['たちます','tachimasu','berdiri','verb'],['すわります','suwarimasu','duduk','verb'],['あるきます','arukimasu','berjalan','verb'],['はしります','hashirimasu','berlari','verb'],['およぎます','oyogimasu','berenang','verb'],['とびます','tobimasu','melompat','verb'],['かいます','kaimasu','membeli','verb'],['うります','urimasu','menjual','verb'],['はらいます','haraimasu','membayar','verb'],['つくります','tsukurimasu','membuat','verb'],['つかいます','tsukaimasu','memakai','verb'],['あけます','akemasu','membuka','verb'],['しめます','shimemasu','menutup','verb'],['はじめます','hajimemasu','memulai','verb'],['おわります','owarimasu','berakhir','verb'],['まちます','machimasu','menunggu','verb'],['もちます','mochimasu','membawa','verb'],['あげます','agemasu','memberi','verb'],['もらいます','moraimasu','menerima','verb'],['おしえます','oshiemasu','mengajar','verb'],['ならいます','naraimasu','belajar dari','verb'],['べんきょうします','benkyou shimasu','belajar','verb'],['はたらきます','hatarakimasu','bekerja','verb'],['あそびます','asobimasu','bermain','verb'],['あいます','aimasu','bertemu','verb'],['わすれます','wasuremasu','lupa','verb'],['おもいだします','omoidashimasu','mengingat','verb'],['かんがえます','kangaemasu','berpikir','verb'],['しります','shirimasu','mengetahui','verb'],['わかります','wakarimasu','mengerti','verb'],['おぼえます','oboemasu','menghafal','verb'],['かんじます','kanjimasu','merasa','verb'],['うたいます','utaimasu','menyanyi','verb'],['おどります','odorimasu','menari','verb'],['わらいます','waraimasu','tertawa','verb'],['なきます','nakimasu','menangis','verb'],['おこります','okorimasu','marah','verb'],['おどろきます','odorokimasu','terkejut','verb'],['しんぱいします','shinpai shimasu','khawatir','verb'],['たすけます','tasukemasu','menolong','verb'],['まもります','mamorimasu','menjaga','verb','かつ','kachimasu','menang','verb'],['まけます','makemasu','kalah','verb'],['れんしゅうします','renshuu shimasu','berlatih','verb'],['りょこうします','ryokou shimasu','berwisata','verb'],['りょうりします','ryouri shimasu','memasak','verb'],['そうじします','souji shimasu','membersihkan','verb'],['せんたくします','sentaku shimasu','mencuci baju','verb'],['うんてんします','unten shimasu','menyetir','verb'],['さんぽします','sanpo shimasu','jalan-jalan','verb'],['かいものします','kaimono shimasu','belanja','verb'],['けっこんします','kekkon shimasu','menikah','verb'],['うまれます','umaremasu','lahir','verb'],['そだちます','sodachimasu','tumbuh','verb'],['ふえます','fuemasu','bertambah','verb'],['へります','herimasu','berkurang','verb'],['かわります','kawarimasu','berubah','verb'],['とまります','tomarimasu','berhenti','verb'],['のります','norimasu','naik (kendaraan)','verb'],['おります','orimasu','turun','verb'],['かえます','kaemasu','menukar','verb'],['さがします','sagashimasu','mencari','verb'],['みつけます','mitsukemasu','menemukan','verb'],['えらびます','erabimasu','memilih','verb'],['きめます','kimemasu','memutuskan','verb'],['しゅっぱつします','shuppatsu shimasu','berangkat','verb'],['つきます','tsukimasu','tiba','verb'],['やすみます','yasumimasu','istirahat','verb'],['おこします','okoshimasu','membangunkan','verb'],['だします','dashimasu','mengeluarkan','verb'],['いれます','iremasu','memasukkan','verb'],['おくります','okurimasu','mengirim','verb'],['うけとります','uketorimasu','menerima (barang)','verb'],['かします','kashimasu','meminjamkan','verb'],['かります','karimasu','meminjam','verb'],['きります','kirimasu','memotong','verb'],['はります','harimasu','menempel','verb'],['ぬぎます','nugimasu','melepas (baju)','verb'],['きます','kimasu','memakai (baju)','verb'],['かぶります','kaburimasu','memakai (topi)','verb'],['はきます','hakimasu','memakai (sepatu)','verb'],['いいます','iimasu','berkata','verb'],['おもいます','omoimasu','berpendapat','verb'],['しんじます','shinjimasu','percaya','verb'],['います','imasu','ada (makhluk)','verb'],['あります','arimasu','ada (benda)','verb'],['なります','narimasu','menjadi','verb'],['します','shimasu','melakukan','verb'],['みせます','misemasu','menunjukkan','verb'],['てつだいます','tetsudaimasu','membantu','verb'],['よびます','yobimasu','memanggil','verb'],['こたえます','kotaemasu','menjawab','verb'],['しつもんします','shitsumon shimasu','bertanya','verb'],['せつめいします','setsumei shimasu','menjelaskan','verb'],['やくそくします','yakusoku shimasu','berjanji','verb'],['けんかします','kenka shimasu','bertengkar','verb'],
+/* sifat (i-adj) */
+['おおきい','ookii','besar','iadj'],['ちいさい','chiisai','kecil','iadj'],['ながい','nagai','panjang','iadj'],['みじかい','mijikai','pendek','iadj'],['ひろい','hiroi','luas','iadj'],['せまい','semai','sempit','iadj'],['あかるい','akarui','terang','iadj'],['くらい','kurai','gelap','iadj'],['あたらしい','atarashii','baru','iadj'],['ふるい','furui','lama (barang)','iadj'],['わかい','wakai','muda','iadj'],['おおい','ooi','banyak','iadj'],['すくない','sukunai','sedikit','iadj'],['つよい','tsuyoi','kuat','iadj'],['よわい','yowai','lemah','iadj'],['はやい','hayai','cepat','iadj'],['おそい','osoi','lambat','iadj'],['とおい','tooi','jauh','iadj'],['ちかい','chikai','dekat','iadj'],['たのしい','tanoshii','menyenangkan','iadj'],['うれしい','ureshii','senang','iadj'],['かなしい','kanashii','sedih','iadj'],['さびしい','sabishii','kesepian','iadj'],['こわい','kowai','menakutkan','iadj'],['むずかしい','muzukashii','sulit','iadj'],['やさしい','yasashii','baik hati','iadj'],['おもい','omoi','berat','iadj'],['かるい','karui','ringan','iadj'],['うすい','usui','tipis','iadj'],['ふとい','futoi','gemuk','iadj'],['ほそい','hosoi','kurus','iadj'],['まるい','marui','bulat','iadj'],['しかくい','shikakui','persegi','iadj'],['しろい','shiroi','putih','color'],['くろい','kuroi','hitam','color'],['あかい','akai','merah','color'],['あおい','aoi','biru','color'],['きいろい','kiiroi','kuning','color'],['うるさい','urusai','berisik','iadj'],['いそがしい','isogashii','sibuk','iadj'],['きたない','kitanai','kotor','iadj'],['めずらしい','mezurashii','langka','iadj'],['はずかしい','hazukashii','malu','iadj'],['すばらしい','subarashii','luar biasa','iadj'],['たかい','takai','mahal / tinggi','price'],['やすい','yasui','murah','price'],['あつい','atsui','panas','weather'],['さむい','samui','dingin','weather'],['あたたかい','atatakai','hangat','weather'],['すずしい','suzushii','sejuk','weather'],
+/* na-adj */
+['しずか','shizuka','tenang','naadj'],['にぎやか','nigiyaka','ramai','naadj'],['きれい','kirei','cantik / bersih','naadj'],['ゆうめい','yuumei','terkenal','naadj'],['しんせつ','shinsetsu','baik hati','naadj'],['べんり','benri','praktis','naadj'],['ふべん','fuben','tidak praktis','naadj'],['すてき','suteki','bagus','naadj'],['だいじ','daiji','penting','naadj'],['たいせつ','taisetsu','berharga','naadj'],['ひつよう','hitsuyou','perlu','naadj'],['むり','muri','mustahil','naadj'],['むだ','muda','sia-sia','naadj'],['じょうず','jouzu','pintar','naadj'],['へた','heta','tidak ahli','naadj'],['とくい','tokui','jago','naadj'],['にがて','nigate','lemah dalam','naadj'],['すき','suki','suka','naadj'],['きらい','kirai','benci','naadj'],['だいすき','daisuki','sangat suka','naadj'],['だいきらい','daikirai','sangat benci','naadj'],['しんけん','shinken','serius','naadj'],['まじめ','majime','rajin','naadj'],['おとなしい','otonashii','pendiam','naadj'],['あんぜん','anzen','aman','naadj'],['きけん','kiken','berbahaya','naadj'],['ひま','hima','senggang','naadj'],['りっぱ','rippa','hebat','naadj'],['たいへん','taihen','berat / sulit','naadj'],['らく','raku','santai','naadj'],['ふしぎ','fushigi','aneh','naadj'],['あたりまえ','atarimae','wajar','naadj'],['いろいろ','iroiro','bermacam-macam','naadj'],['とくべつ','tokubetsu','spesial','naadj'],['ふつう','futsuu','biasa','naadj'],
+/* kata keterangan & sambung */
+['とても','totemo','sangat','adv'],['すこし','sukoshi','sedikit','adv'],['たくさん','takusan','banyak','adv'],['ちょっと','chotto','sebentar / sedikit','adv'],['ほんとうに','hontou ni','sungguh','adv'],['たぶん','tabun','mungkin','adv'],['きっと','kitto','pasti','adv'],['かならず','kanarazu','pasti / wajib','adv'],['いっしょに','issho ni','bersama','adv'],['ゆっくり','yukkuri','pelan-pelan','adv'],['はやく','hayaku','dengan cepat','adv'],['すぐに','sugu ni','segera','adv'],['だんだん','dandan','berangsur-angsur','adv'],['どんどん','dondon','terus menerus','adv'],['まだまだ','madamada','masih','adv'],['まず','mazu','pertama-tama','adv'],['つぎに','tsugi ni','kemudian','adv'],['さいごに','saigo ni','terakhir','adv'],['そして','soshite','lalu','adv'],['しかし','shikashi','akan tetapi','adv'],['でも','demo','tapi','adv'],['だから','dakara','karena itu','adv'],['それで','sorede','maka','adv'],['または','matawa','atau','adv'],['もし','moshi','jika','adv'],['とき','toki','ketika','adv'],['ながら','nagara','sambil','adv'],['のに','noni','padahal','adv'],['ので','node','karena','adv'],['から','kara','dari / karena','adv'],['まで','made','sampai','adv'],['より','yori','daripada','adv'],['ほど','hodo','sekitar','adv'],['くらい','kurai','kira-kira','adv'],['だけ','dake','hanya','adv'],['しか','shika','hanya (dengan negatif)','adv'],['つまり','tsumari','artinya','adv'],['たとえば','tatoeba','contohnya','adv'],['ところで','tokorode','ngomong-ngomong','adv'],['さて','sate','nah','adv'],['では','dewa','kalau begitu','adv'],['なるほど','naruhodo','begitu ya','adv'],['たしかに','tashika ni','memang','adv'],['ぜんぜん','zenzen','sama sekali tidak','adv'],['あまり','amari','tidak terlalu','adv'],['ほとんど','hotondo','hampir','adv'],
+/* warna */
+['あか','aka','merah','color'],['あお','ao','biru','color'],['きいろ','kiiro','kuning','color'],['しろ','shiro','putih','color'],['くろ','kuro','hitam','color'],['みどり','midori','hijau','color'],['むらさき','murasaki','ungu','color'],['オレンジ','orenji','oranye','color'],['ピンク','pinku','pink','color'],['ちゃいろ','chairo','cokelat','color'],['はいいろ','haiiro','abu-abu','color'],['きんいろ','kin\'iro','emas','color'],['ぎんいろ','gin\'iro','perak','color'],['こん','kon','biru tua','color'],['カラフル','karafuru','warna-warni','color'],
+/* perasaan */
+['あい','ai','cinta','feel'],['こい','koi','cinta romantis','feel'],['ゆうじょう','yuujou','persahabatan','feel'],['しあわせ','shiawase','bahagia','feel'],['よろこび','yorokobi','sukacita','feel'],['かなしみ','kanashimi','kesedihan','feel'],['いかり','ikari','kemarahan','feel'],['おどろき','odoroki','keterkejutan','feel'],['しんぱい','shinpai','kekhawatiran','feel'],['ふあん','fuan','kecemasan','feel'],['きんちょう','kinchou','gugup','feel'],['あんしん','anshin','lega','feel'],['ゆうき','yuuki','keberanian','feel'],['じしん','jishin','percaya diri','feel'],['ほこり','hokori','kebanggaan','feel'],['こうかい','koukai','penyesalan','feel'],['かんしゃ','kansha','rasa syukur','feel'],['しんらい','shinrai','kepercayaan','feel'],['うそ','uso','kebohongan','feel'],['ひみつ','himitsu','rahasia','feel'],['ゆめ','yume','mimpi','feel'],['きぼう','kibou','harapan','feel'],['たのしみ','tanoshimi','kesenangan','feel'],['なやみ','nayami','masalah pribadi','feel'],['どきどき','dokidoki','deg-degan','feel'],['わくわく','wakuwaku','antusias','feel'],
+/* abstrak, sekolah, kerja */
+['みらい','mirai','masa depan','abst'],['かこ','kako','masa lalu','abst'],['げんざい','genzai','saat ini','abst'],['じゆう','jiyuu','kebebasan','abst'],['へいわ','heiwa','kedamaian','abst'],['せんそう','sensou','perang','abst'],['ぶんか','bunka','budaya','abst'],['でんとう','dentou','tradisi','abst'],['しゅうかん','shuukan','kebiasaan','abst'],['まつり','matsuri','festival','abst'],['おいわい','oiwai','perayaan','abst'],['たんじょうび','tanjoubi','ulang tahun','abst'],['きねんび','kinenbi','hari peringatan','abst'],['プレゼント','purezento','kado','obj'],['たび','tabi','perjalanan','abst'],['ぼうけん','bouken','petualangan','abst'],['ちょうせん','chousen','tantangan','abst'],['きかい','kikai','kesempatan','abst'],['うん','un','keberuntungan','abst'],['チャンス','chansu','peluang','abst'],['もんだい','mondai','masalah','abst'],['かだい','kadai','tugas','abst'],['こたえ','kotae','jawaban','abst'],['しつもん','shitsumon','pertanyaan','abst'],['ぎもん','gimon','keraguan','abst'],['いみ','imi','arti','abst'],['りゆう','riyuu','alasan','abst'],['けっか','kekka','hasil','abst'],['げんいん','gen\'in','penyebab','abst'],['えいきょう','eikyou','pengaruh','abst'],['かんけい','kankei','hubungan','abst'],['ちがい','chigai','perbedaan','abst'],['おなじ','onaji','sama','naadj'],['けいけん','keiken','pengalaman','abst'],['おもいで','omoide','kenangan','abst'],['せいこう','seikou','kesuksesan','abst'],['しっぱい','shippai','kegagalan','abst'],['どりょく','doryoku','usaha keras','abst'],['さいのう','sainou','bakat','abst'],['とくぎ','tokugi','keahlian','abst'],['しゅみ','shumi','hobi','abst'],['せいかつ','seikatsu','kehidupan','abst'],['しごと','shigoto','pekerjaan','abst'],['かいぎ','kaigi','rapat','abst'],['しりょう','shiryou','materi','obj'],['しょるい','shorui','dokumen','obj'],['メール','meeru','email','obj'],['やくそく','yakusoku','janji','abst'],['じゅぎょう','jugyou','pelajaran','abst'],['しゅくだい','shukudai','PR','abst'],['しけん','shiken','ujian','abst'],['テスト','tesuto','tes','abst'],['せいせき','seiseki','nilai','abst'],['てんすう','tensuu','skor','abst'],['がっき','gakki','semester','abst'],['がくねん','gakunen','tahun ajaran','abst'],['クラス','kurasu','kelas','abst'],['すうがく','suugaku','matematika','abst'],['えいご','eigo','bahasa Inggris','abst'],['こくご','kokugo','bahasa nasional','abst'],['りか','rika','IPA','abst'],['しゃかい','shakai','IPS','abst'],['れきし','rekishi','sejarah','abst'],['ちり','chiri','geografi','abst'],['かがく','kagaku','sains','abst'],['げいじゅつ','geijutsu','seni','abst'],['たいいく','taiiku','olahraga','abst'],['びじゅつ','bijutsu','seni rupa','abst'],['もじ','moji','huruf','abst'],['たんご','tango','kosakata','abst'],['ぶんぽう','bunpou','tata bahasa','abst'],['ぶんしょう','bunshou','kalimat / teks','abst'],['しょうせつ','shousetsu','novel','abst'],['し','shi','puisi','abst'],['にっき','nikki','buku harian','obj'],['てがみ','tegami','surat','obj'],['メモ','memo','catatan','obj'],['レポート','repooto','laporan','obj'],['ろんぶん','ronbun','skripsi','obj'],['けんきゅう','kenkyuu','penelitian','abst'],['じっけん','jikken','eksperimen','abst'],['はっけん','hakken','penemuan','abst'],['はつめい','hatsumei','invensi','abst'],['ぎじゅつ','gijutsu','teknologi','abst'],['インターネット','intaanetto','internet','abst'],['ウェブサイト','webusaito','situs web','abst'],['アプリ','apuri','aplikasi','abst'],['データ','deeta','data','abst'],['パスワード','pasuwaado','kata sandi','abst'],['アカウント','akaunto','akun','abst'],['メッセージ','messeeji','pesan','abst'],['ニュース','nyuusu','berita','abst'],['ばんぐみ','bangumi','acara TV','abst'],['こうこく','koukoku','iklan','abst'],['きしゃ','kisha','jurnalis','person'],['さっか','sakka','penulis','person'],['かしゅ','kashu','penyanyi','person'],['はいゆう','haiyuu','aktor','person'],['じょゆう','joyuu','aktris','person'],['せんしゅ','senshu','atlet','person'],['チーム','chiimu','tim','abst'],['しあい','shiai','pertandingan','abst'],['たいかい','taikai','turnamen','abst'],['ゆうしょう','yuushou','juara','abst'],['きろく','kiroku','rekor','abst'],
+];
+
+/* ---------- KOSAKATA GENERATOR (angka 1-199, bulan, jam) ---------- */
+const JU=['','いち','に','さん','よん','ご','ろく','なな','はち','きゅう'], JR=['','ichi','ni','san','yon','go','roku','nana','hachi','kyuu'];
+function jpNum(n){
+  if(n<10) return [JU[n],JR[n]];
+  if(n<100){ const t=Math.floor(n/10),u=n%10;
+    return [ (t>1?JU[t]+'じゅう':'じゅう')+(u?JU[u]:''), (t>1?JR[t]+'juu':'juu')+(u?JR[u]:'') ]; }
+  const rest=n%100, [rj,rr]= rest? jpNum(rest):['',''];
+  return ['ひゃく'+rj, 'hyaku'+rr];
+}
+function idNum(n){
+  const u=['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan'];
+  const t=['','sepuluh','dua puluh','tiga puluh','empat puluh','lima puluh','enam puluh','tujuh puluh','delapan puluh','sembilan puluh'];
+  if(n<10) return u[n];
+  if(n===10) return 'sepuluh'; if(n===11) return 'sebelas';
+  if(n<20) return u[n%10]+' belas';
+  if(n<100) return t[Math.floor(n/10)]+(n%10?' '+u[n%10]:'');
+  return 'seratus'+(n%100?' '+idNum(n%100):'');
+}
+const MONTH_ID=['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+for(let n=1;n<=199;n++){ const [j,r]=jpNum(n); VOCAB_RAW.push([j,r,idNum(n),'count']); }
+for(let n=1;n<=12;n++){ const [j,r]=jpNum(n); VOCAB_RAW.push([j+'がつ',r+'gatsu',MONTH_ID[n],'month']); }
+for(let n=1;n<=12;n++){ const [j,r]=jpNum(n); VOCAB_RAW.push([j+'じ',r+'ji','jam '+n,'hour']); }
+
+const VOCAB = VOCAB_RAW.map((d,i)=>({ id:i, jp:d[0], r:d[1], idn:d[2], f:d[3] }));
+
+/* ---------- LocalStorage ---------- */
+const store = {
+  get(k,f){ try{ const v = localStorage.getItem('hf_'+k); return v ? JSON.parse(v) : f; }catch(e){ return f; } },
+  set(k,v){ try{ localStorage.setItem('hf_'+k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem('hf_'+k); }catch(e){} }
+};
+const state = {
+  view:'feed', idx:0,
+  learned: new Set(store.get('learned',[])),
+  vocLearned: new Set(store.get('voc',[])),
+  high: store.get('high',0), bestCombo: store.get('combo',0),
+  sound: store.get('sound',true), autospeak: store.get('auto',true),
+  theme: store.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light'),
+};
+const deck = { order: KANA.map(k=>k.id), pos:0 };
+const quiz = { mode:'audio', qs:[], cur:0, cur_q:null, score:0, streak:0, best:0, correct:0, tLeft:0, total:0, timer:null, locked:false };
+const voc  = { query:'', shown:24, filtered:[] };
+
+/* ---------- Web Speech API ---------- */
+let JA_VOICE = null;
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices();
+  JA_VOICE = vs.find(v=>/^ja/i.test(v.lang)) || vs.find(v=>/japan/i.test(v.name)) || null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text, el){
+  if(!state.sound || !('speechSynthesis' in window) || !text) return;
+  speechSynthesis.cancel();
+  setTimeout(()=>{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP';
+    if(JA_VOICE) u.voice = JA_VOICE;
+    u.rate = 0.85; u.pitch = 1;
+    if(el){ u.onstart = ()=> el.classList.add('speaking'); u.onend = u.onerror = ()=> el.classList.remove('speaking'); }
+    speechSynthesis.speak(u);
+  }, 60);
+}
+
+/* ---------- Util ---------- */
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+function burst(el){
+  for(let i=0;i<14;i++){
+    const s=document.createElement('span'); s.className='burst-p';
+    const ang=Math.random()*Math.PI*2, dist=45+Math.random()*75;
+    s.style.setProperty('--tx', Math.cos(ang)*dist+'px');
+    s.style.setProperty('--ty', Math.sin(ang)*dist+'px');
+    s.style.background = GC[i%GC.length];
+    el.appendChild(s); setTimeout(()=>s.remove(), 750);
+  }
+}
+function saveLearned(){ store.set('learned', [...state.learned]); }
+function saveVoc(){ store.set('voc', [...state.vocLearned]); }
+function paintLearn(btn,on){
+  if(!btn) return;
+  btn.innerHTML = on ? '✓ Sudah dikuasai' : 'Tandai dikuasai ✓';
+  btn.style.background = on ? '#5BC97C' : '';
+  btn.style.color = on ? '#fff' : '';
+}
+
+/* ---------- Navigasi ---------- */
+function showView(v){
+  state.view = v;
+  $$('[data-panel]').forEach(p=>{
+    const on = p.dataset.panel === v;
+    p.classList.toggle('hidden', !on);
+    if(on){ p.classList.remove('anim-in'); void p.offsetWidth; p.classList.add('anim-in'); }
+  });
+  $$('.navbtn').forEach(b=> b.classList.toggle('is-active', b.dataset.view===v));
+  if(v==='feed'   && state.autospeak) speak(KANA[state.idx].k);
+  if(v==='quiz')  { $('#qHigh').textContent = state.high; $('#qLearnedCount').textContent = state.learned.size; $('#qLearned').disabled = state.learned.size<4; }
+  if(v==='cards') cardRender();
+  if(v==='vocab') renderVocab(false);
+  if(v==='progress') renderProgress();
+  window.scrollTo({top:0});
+}
+$$('.navbtn').forEach(b=> b.addEventListener('click', ()=> showView(b.dataset.view)));
+
+/* ---------- Tema & suara ---------- */
+function applyTheme(){
+  document.documentElement.classList.toggle('dark', state.theme==='dark');
+  $('#themeBtn').textContent = state.theme==='dark' ? '☀️' : '🌙';
+}
+$('#themeBtn').onclick = ()=>{ state.theme = state.theme==='dark' ? 'light':'dark'; store.set('theme',state.theme); applyTheme(); };
+function paintSound(){ $('#soundBtn').textContent = state.sound ? '🔊' : '🔇'; }
+$('#soundBtn').onclick = ()=>{ state.sound = !state.sound; store.set('sound',state.sound); paintSound(); if(!state.sound && 'speechSynthesis' in window) speechSynthesis.cancel(); toast(state.sound ? 'Suara dinyalakan 🔊' : 'Suara dimatikan 🔇'); };
+$('#autospeakBtn').onclick = ()=>{ state.autospeak = !state.autospeak; store.set('auto',state.autospeak); $('#autospeakBtn').textContent = state.autospeak ? '🔊 Auto: ON' : '🔈 Auto: OFF'; };
+
+/* ============================================================ FEED */
+function feedLearnUI(){ paintLearn($('#feedLearn'), state.learned.has(KANA[state.idx].id)); }
+function feedChip(){ $('#feedLearnedChip').textContent = `✓ ${state.learned.size} dikuasai`; }
+function feedRender(){
+  const it = KANA[state.idx], gc = groupColor(it.id), g = groupOf(it.id);
+  $('#stage').style.setProperty('--gc', gc);
+  const grp = $('#feedGroup');
+  grp.textContent = `Baris ${g[0]}${it.voiced?' · dakuten':''}`;
+  grp.style.background = gc+'22'; grp.style.color = gc;
+  const kn = $('#feedKana'); kn.textContent = it.k;
+  kn.classList.remove('pop'); void kn.offsetWidth; kn.classList.add('pop');
+  const rj = $('#feedRomaji'); rj.textContent = it.r; rj.style.borderColor = gc; rj.style.background = gc+'14';
+  $('#feedExK').textContent = it.ex; $('#feedExR').textContent = it.exr; $('#feedExM').textContent = it.exm;
+  $('#feedPos').textContent = state.idx+1;
+  const bar = $('#feedBar'); bar.style.width = ((state.idx+1)/TOTAL*100)+'%'; bar.style.background = gc;
+  $('#feedSpeak').style.setProperty('--gc', gc);
+  feedLearnUI(); feedChip();
+}
+function feedGo(d){ state.idx = (state.idx + d + TOTAL) % TOTAL; feedRender(); if(state.autospeak) speak(KANA[state.idx].k); }
+$('#feedPrev').onclick = ()=> feedGo(-1);
+$('#feedNext').onclick = ()=> feedGo(1);
+$('#feedSpeak').onclick = e => speak(KANA[state.idx].k, e.currentTarget);
+$('#feedExSpeak').onclick = e => speak(KANA[state.idx].ex, e.currentTarget);
+$('#feedLearn').onclick = ()=>{
+  const id = KANA[state.idx].id;
+  if(state.learned.has(id)) state.learned.delete(id);
+  else { state.learned.add(id); burst($('#feedControls')); toast(`${KANA[id].k} dikuasai! すごい! ✨`); }
+  saveLearned(); feedLearnUI(); feedChip();
+};
+(()=>{ let sx=0, sy=0; const el=$('#stage');
+  el.addEventListener('touchstart', e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+  el.addEventListener('touchend', e=>{ const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)) dx<0 ? feedGo(1) : feedGo(-1); }, {passive:true});
+})();
+
+/* ============================================================ KUIS */
+$$('.qmode').forEach(b=> b.addEventListener('click', ()=>{
+  quiz.mode = b.dataset.qmode;
+  $$('.qmode').forEach(x=> x.classList.toggle('is-on', x===b));
+}));
+function buildQuestions(){
+  if(quiz.mode==='vocab'){
+    return shuffle([...VOCAB]).slice(0,10).map(q=>{
+      const dp = VOCAB.filter(k=>k.id!==q.id && k.jp!==q.jp);
+      return { q, opts: shuffle([q, ...shuffle(dp).slice(0,3)]) };
+    });
+  }
+  const useDak = $('#qDakuten').checked, onlyL = $('#qLearned').checked;
+  let pool = KANA.filter(k => (useDak || k.id<46) && (!onlyL || state.learned.has(k.id)) && !(quiz.mode==='romaji' && k.rare));
+  if(pool.length < 4) pool = KANA.filter(k=>k.id<46);
+  return shuffle([...pool]).slice(0,10).map(q=>{
+    const dp = quiz.mode==='romaji' ? KANA.filter(k=>k.id!==q.id && k.r!==q.r) : KANA.filter(k=>k.id!==q.id);
+    return { q, opts: shuffle([q, ...shuffle([...dp]).slice(0,3)]) };
+  });
+}
+function startQuiz(){
+  if(!('speechSynthesis' in window) && quiz.mode==='audio'){
+    quiz.mode='romaji';
+    $$('.qmode').forEach(x=> x.classList.toggle('is-on', x.dataset.qmode==='romaji'));
+    toast('Browser tanpa suara → mode Romaji dipakai ⚡');
+  }
+  quiz.qs = buildQuestions(); quiz.cur=0; quiz.score=0; quiz.streak=0; quiz.best=0; quiz.correct=0;
+  $('#quizScore').textContent='0'; $('#comboChip').classList.add('hidden');
+  $('#quizSetup').classList.add('hidden'); $('#quizEnd').classList.add('hidden'); $('#quizPlay').classList.remove('hidden');
+  nextQ();
+}
+function paintBar(){
+  const p = Math.max(0, quiz.tLeft/quiz.total);
+  const bar = $('#quizBar'); bar.style.width = (p*100)+'%';
+  bar.style.background = p<.3 ? 'var(--rose)' : p<.6 ? 'var(--sun)' : 'var(--matcha)';
+}
+function startTimer(){
+  quiz.total = quiz.mode==='audio' ? 8000 : quiz.mode==='vocab' ? 6000 : 5000;
+  quiz.tLeft = quiz.total;
+  clearInterval(quiz.timer); paintBar();
+  quiz.timer = setInterval(()=>{ quiz.tLeft -= 60; paintBar(); if(quiz.tLeft<=0){ clearInterval(quiz.timer); timeoutQ(); } }, 60);
+}
+function nextQ(){
+  quiz.locked=false;
+  const item = quiz.qs[quiz.cur]; quiz.cur_q = item;
+  $('#quizRound').textContent = `Soal ${quiz.cur+1}/${quiz.qs.length}`;
+  const listen=$('#quizListen'), read=$('#quizReadBox'), vb=$('#quizVocabBox');
+  listen.classList.add('hidden'); read.classList.add('hidden'); vb.classList.add('hidden');
+  if(quiz.mode==='audio'){ listen.classList.remove('hidden'); setTimeout(()=> speak(item.q.k), 350); }
+  else if(quiz.mode==='romaji'){ read.classList.remove('hidden'); $('#quizRomaji').textContent = item.q.r; }
+  else { vb.classList.remove('hidden'); $('#quizVocabMeaning').textContent = item.q.idn; }
+  const box = $('#quizOpts'); box.innerHTML='';
+  box.classList.toggle('choice-sm-grid', quiz.mode==='vocab');
+  item.opts.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='choice'+(quiz.mode==='vocab'?' choice-sm':'');
+    b.textContent=o.k || o.jp; b.dataset.id=o.id;
+    b.onclick=()=> answer(b,o); box.appendChild(b);
+  });
+  startTimer();
+}
+function floatPoints(pts){
+  const s=document.createElement('span'); s.className='float-pt'; s.textContent='+'+pts;
+  $('#scoreWrap').appendChild(s); setTimeout(()=>s.remove(), 900);
+}
+function updateCombo(){
+  const c=$('#comboChip');
+  if(quiz.streak>=2){ c.classList.remove('hidden'); c.textContent=`🔥 x${quiz.streak}`; c.classList.remove('flame'); void c.offsetWidth; c.classList.add('flame'); }
+  else c.classList.add('hidden');
+}
+function markCorrect(){ const b=document.querySelector(`#quizOpts button[data-id="${quiz.cur_q.q.id}"]`); if(b) b.classList.add('correct'); }
+function lockOpts(){ $$('#quizOpts button').forEach(b=> b.classList.add('pointer-events-none')); }
+function answer(btn,item){
+  if(quiz.locked) return; quiz.locked=true; clearInterval(quiz.timer); lockOpts();
+  const ok = item.id === quiz.cur_q.q.id;
+  if(ok){
+    btn.classList.add('correct');
+    quiz.streak++; quiz.best=Math.max(quiz.best,quiz.streak); quiz.correct++;
+    if(quiz.mode==='vocab'){ if(!state.vocLearned.has(item.id)){ state.vocLearned.add(item.id); saveVoc(); } speak(item.jp); }
+    else { if(!state.learned.has(item.id)){ state.learned.add(item.id); saveLearned(); feedChip(); } speak(quiz.cur_q.q.k); }
+    const pts = 100 + (quiz.streak-1)*25 + Math.round((quiz.tLeft/quiz.total)*50);
+    quiz.score += pts; $('#quizScore').textContent = quiz.score; floatPoints(pts);
+    updateCombo();
+  } else {
+    btn.classList.add('wrong','shake');
+    quiz.streak=0; updateCombo(); markCorrect();
+  }
+  setTimeout(()=>{ quiz.cur++; quiz.cur>=quiz.qs.length ? endQuiz() : nextQ(); }, ok?850:1150);
+}
+function timeoutQ(){
+  if(quiz.locked) return; quiz.locked=true; lockOpts();
+  quiz.streak=0; updateCombo(); markCorrect(); toast('⏰ Waktu habis!');
+  setTimeout(()=>{ quiz.cur++; quiz.cur>=quiz.qs.length ? endQuiz() : nextQ(); }, 1150);
+}
+$('#quizSpeak').onclick = e => speak(quiz.cur_q?.q.k, e.currentTarget);
+$('#quizStart').onclick = startQuiz;
+$('#btnAgain').onclick  = startQuiz;
+$('#btnSetup').onclick  = ()=>{ $('#quizPlay').classList.add('hidden'); $('#quizEnd').classList.add('hidden'); $('#quizSetup').classList.remove('hidden'); $('#qHigh').textContent=state.high; };
+function endQuiz(){
+  clearInterval(quiz.timer);
+  $('#quizPlay').classList.add('hidden'); $('#quizEnd').classList.remove('hidden');
+  const n = quiz.qs.length, acc = Math.round(quiz.correct/n*100);
+  $('#endCorrect').textContent = `${quiz.correct}/${n}`;
+  $('#endAcc').textContent = acc+'%';
+  $('#endCombo').textContent = quiz.best+'🔥';
+  const el=$('#endScore'); let cur=0; const step=Math.max(1,Math.ceil(quiz.score/30));
+  const t=setInterval(()=>{ cur=Math.min(quiz.score,cur+step); el.textContent=cur; if(cur>=quiz.score) clearInterval(t); },30);
+  const newRec = quiz.score > state.high;
+  if(newRec){ state.high=quiz.score; store.set('high',state.high); }
+  if(quiz.best > state.bestCombo){ state.bestCombo=quiz.best; store.set('combo',state.bestCombo); }
+  $('#endBadge').classList.toggle('hidden', !newRec);
+  if(newRec) setTimeout(()=> burst($('#quizEnd')), 300);
+  $('#qHigh').textContent = state.high;
+}
+
+/* ============================================================ FLASHCARD */
+function cardRender(doSpeak=true){
+  const id = deck.order[deck.pos], it = KANA[id], gc = groupColor(id), g = groupOf(id);
+  const inner = $('#flashInner');
+  inner.classList.add('no-anim'); inner.classList.remove('flipped'); void inner.offsetWidth;
+  requestAnimationFrame(()=> inner.classList.remove('no-anim'));
+  inner.style.setProperty('--gc', gc);
+  const grp=$('#flashGroup'); grp.textContent=`Baris ${g[0]}${it.voiced?' · dakuten':''}`; grp.style.background=gc+'22'; grp.style.color=gc;
+  $('#flashGhost').textContent = g[0];
+  $('#flashCount').textContent = `${deck.pos+1}/${TOTAL}`;
+  $('#flashKana').textContent = it.k;
+  $('#flashTint').style.background = `linear-gradient(165deg, ${gc}22, transparent 55%)`;
+  $('#flashRomaji').textContent = it.r;
+  $('#flashExK').textContent = it.ex; $('#flashExR').textContent = it.exr; $('#flashExM').textContent = it.exm;
+  paintLearn($('#flashLearn'), state.learned.has(id));
+  if(doSpeak && state.autospeak) speak(it.k);
+}
+function cardGo(d){ deck.pos = (deck.pos + d + TOTAL) % TOTAL; cardRender(); }
+$('#cardPrev').onclick = ()=> cardGo(-1);
+$('#cardNext').onclick = ()=> cardGo(1);
+$('#cardFlip').onclick = ()=> $('#flashInner').classList.toggle('flipped');
+$('#flashInner').addEventListener('click', e=>{ if(e.target.closest('button')) return; $('#flashInner').classList.toggle('flipped'); });
+$('#flashSpeak').onclick   = e => { e.stopPropagation(); speak(KANA[deck.order[deck.pos]].k, e.currentTarget); };
+$('#flashExSpeak').onclick = e => { e.stopPropagation(); speak(KANA[deck.order[deck.pos]].ex, e.currentTarget); };
+$('#flashLearn').onclick   = e => { e.stopPropagation();
+  const id = deck.order[deck.pos];
+  state.learned.has(id) ? state.learned.delete(id) : state.learned.add(id);
+  saveLearned(); paintLearn(e.currentTarget, state.learned.has(id)); feedChip();
+};
+$('#shuffleBtn').onclick = ()=>{ deck.order = shuffle(KANA.map(k=>k.id)); deck.pos=0; cardRender(false); toast('Kartu diacak ✨'); };
+(()=>{ let sx=0; const el=document.querySelector('.persp');
+  el.addEventListener('touchstart', e=> sx=e.touches[0].clientX, {passive:true});
+  el.addEventListener('touchend', e=>{ const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>55) dx<0 ? cardGo(1) : cardGo(-1); }, {passive:true});
+})();
+
+/* ============================================================ KOSAKATA */
+function vocFilter(){
+  const q = voc.query.trim().toLowerCase();
+  voc.filtered = q ? VOCAB.filter(v => v.jp.includes(q) || v.r.toLowerCase().includes(q) || v.idn.toLowerCase().includes(q)) : VOCAB;
+}
+function renderVocab(reset){
+  if(reset) voc.shown = 24;
+  vocFilter();
+  const list = $('#vocList'); list.innerHTML='';
+  voc.filtered.slice(0, voc.shown).forEach(v=>{
+    const s = sentenceOf(v);
+    const card = document.createElement('div'); card.className='card voc-card';
+    card.innerHTML = `
+      <div class="voc-top">
+        <div>
+          <span class="voc-jp">${v.jp}</span>
+          <span class="voc-r">${v.r}</span>
+          <div class="voc-id">${v.idn}</div>
+        </div>
+        <div class="voc-actions">
+          <button class="btn-icon btn-sm" data-act="word" aria-label="Dengar kata">🔊</button>
+          <button class="btn-icon btn-sm" data-act="sent" aria-label="Dengar kalimat">️</button>
+          <button class="btn-icon btn-sm" data-act="learn" aria-label="Tandai hafal">${state.vocLearned.has(v.id)?'✅':'⬜'}</button>
+        </div>
+      </div>
+      <div class="voc-sent">
+        <p class="voc-sent-jp">${s.jp}</p>
+        <p class="voc-sent-r">${s.r}</p>
+        <p class="voc-sent-id">${s.id}</p>
+      </div>`;
+    card.querySelector('[data-act="word"]').onclick = e => speak(v.jp, e.currentTarget);
+    card.querySelector('[data-act="sent"]').onclick = e => speak(s.jp, e.currentTarget);
+    card.querySelector('[data-act="learn"]').onclick = e => {
+      state.vocLearned.has(v.id) ? state.vocLearned.delete(v.id) : state.vocLearned.add(v.id);
+      saveVoc(); e.currentTarget.textContent = state.vocLearned.has(v.id)?'✅':'⬜';
+      vocChip();
+    };
+    list.appendChild(card);
+  });
+  $('#vocMore').classList.toggle('hidden', voc.shown >= voc.filtered.length);
+  $('#vocTotal').textContent = VOCAB.length;
+  vocChip();
+}
+function vocChip(){ $('#vocLearnedChip').textContent = `${state.vocLearned.size} hafal`; }
+$('#vocSearch').addEventListener('input', e=>{ voc.query = e.target.value; renderVocab(true); });
+$('#vocMore').onclick = ()=>{ voc.shown += 24; renderVocab(false); };
+
+/* ============================================================ PROGRES */
+const cellRefs = {};
+function buildRowsGrid(){
+  const wrap = $('#rowsGrid'); wrap.innerHTML='';
+  GROUP_DEFS.forEach((g,gi)=>{
+    const row=document.createElement('div'); row.className='card row-card';
+    const lbl=document.createElement('span'); lbl.className='chip row-label';
+    lbl.style.background = GC[gi%GC.length]+'22'; lbl.style.color = GC[gi%GC.length]; lbl.textContent=g[0];
+    const cells=document.createElement('div'); cells.className='row-cells';
+    for(let i=g[1]; i<g[1]+g[2]; i++){
+      const b=document.createElement('button'); b.className='kcell kcell-off'; b.textContent=KANA[i].k;
+      b.title=`${KANA[i].k} (${KANA[i].r})`;
+      b.onclick=()=>{
+        const p=deck.order.indexOf(i);
+        if(p>=0) deck.pos=p; else { deck.order=KANA.map(k=>k.id); deck.pos=i; }
+        showView('cards'); cardRender(false);
+      };
+      cellRefs[i]=b; cells.appendChild(b);
+    }
+    row.appendChild(lbl); row.appendChild(cells); wrap.appendChild(row);
+  });
+}
+function renderProgress(){
+  const n = state.learned.size;
+  $('#pLearned').textContent = n;
+  $('#donutArc').style.strokeDashoffset = (163.36*(1 - n/TOTAL)).toFixed(2);
+  $('#pHigh').textContent = state.high;
+  $('#pCombo').textContent = state.bestCombo;
+  $('#pVocab').textContent = state.vocLearned.size;
+  KANA.forEach(it=>{
+    const c=cellRefs[it.id]; if(!c) return;
+    if(state.learned.has(it.id)){
+      const gc=groupColor(it.id);
+      c.classList.remove('kcell-off');
+      c.style.background=gc+'2b'; c.style.color=gc; c.style.boxShadow=`inset 0 0 0 1.5px ${gc}55`;
+    } else {
+      c.classList.add('kcell-off');
+      c.style.background=''; c.style.color=''; c.style.boxShadow='';
+    }
+  });
+}
+$('#resetBtn').onclick = ()=>{
+  if(!confirm('Hapus semua progres belajar dan skor kuis?')) return;
+  state.learned.clear(); state.vocLearned.clear(); state.high=0; state.bestCombo=0;
+  store.del('learned'); store.del('voc'); store.del('high'); store.del('combo');
+  renderProgress(); feedLearnUI(); feedChip(); vocChip();
+  toast('Progres dihapus. Mulai lagi, semangat! 🧹');
+};
+
+/* ---------- Keyboard ---------- */
+document.addEventListener('keydown', e=>{
+  if(e.repeat) return;
+  const v = state.view;
+  if(e.key==='ArrowRight'){ if(v==='feed') feedGo(1); else if(v==='cards') cardGo(1); else return; e.preventDefault(); }
+  else if(e.key==='ArrowLeft'){ if(v==='feed') feedGo(-1); else if(v==='cards') cardGo(-1); else return; e.preventDefault(); }
+  else if(e.key===' '){
+    if(document.activeElement && (document.activeElement.tagName==='BUTTON' || document.activeElement.tagName==='INPUT')) return;
+    e.preventDefault();
+    if(v==='feed') speak(KANA[state.idx].k); else if(v==='cards') speak(KANA[deck.order[deck.pos]].k);
+  }
+  else if((e.key==='f'||e.key==='F') && v==='cards') $('#flashInner').classList.toggle('flipped');
+  else if(['1','2','3','4'].includes(e.key) && v==='quiz' && !$('#quizPlay').classList.contains('hidden')){
+    const b = $('#quizOpts').children[+e.key-1]; if(b) b.click();
+  }
+});
+
+/* ---------- Kana melayang ---------- */
+function buildFloaters(){
+  const box=$('#floaters'), chars='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん';
+  for(let i=0;i<14;i++){
+    const s=document.createElement('span'); s.className='float-kana';
+    s.textContent = chars[Math.floor(Math.random()*chars.length)];
+    s.style.left = (Math.random()*96)+'%';
+    s.style.fontSize = (1.2+Math.random()*2.6)+'rem';
+    s.style.opacity = (0.05+Math.random()*0.06).toFixed(3);
+    s.style.animationDuration = (22+Math.random()*26)+'s';
+    s.style.animationDelay = (-Math.random()*35)+'s';
+    box.appendChild(s);
+  }
+}
+
+/* ---------- Init ---------- */
+applyTheme(); paintSound();
+$('#autospeakBtn').textContent = state.autospeak ? '🔊 Auto: ON' : '🔈 Auto: OFF';
+buildFloaters(); buildRowsGrid();
+feedRender(); cardRender(false); renderProgress(); renderVocab(true);
+showView('feed');
+if(!store.get('welcomed', false)){ store.set('welcomed', true); setTimeout(()=> toast(`ようこそ！ ${VOCAB.length}+ kosakata siap dihapal 👋`), 700); }
+</script>
+</body>
+</html>
